@@ -1,0 +1,16 @@
+[Unit]
+Description=Kanji quiz web service
+After=network.target
+
+[Service]
+Type=simple
+User=exedev
+WorkingDirectory=/home/exedev/kanji-quiz
+ExecStart=/usr/bin/node server.js
+Environment=PORT=8000
+Environment=HISTORY_FILE=/home/exedev/kanji-quiz-data/history.jsonl
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
