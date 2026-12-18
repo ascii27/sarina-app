@@ -177,3 +177,133 @@ body[data-place="stable"] { --place-bg: var(--bg-stable); }
 }
 .place-scene .scene-bunny { position: absolute; left: 50%; top: 52px; width: 96px; margin-left: -48px; }
 .place-scene .scene-unicorn { position: absolute; left: 50%; top: 14px; width: 210px; margin-left: -105px; }
+
+/* ---------- Kanji Garden ---------- */
+.screen-holder { position: absolute; inset: 0; }
+.lead { font-size: 22px; line-height: 1.35; }
+.bubble .ja { white-space: nowrap; }
+.bubble .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.bubble .actions .btn { font-size: 20px; }
+.pill {
+  display: inline-flex; align-items: center; min-height: 50px; padding: 0 18px;
+  background: var(--card); border: var(--outline); border-radius: var(--radius-pill);
+  font: 800 19px/1 var(--font-body);
+}
+
+/* A flower for each kanji learned; a dashed spot for one still growing. */
+.flower { display: inline-block; flex: none; }
+.flower svg { display: block; width: 100%; height: 100%; }
+.flower.empty { border: var(--outline-small); border-style: dashed; border-radius: 50%; background: var(--card); }
+.flowers { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* The quiz menu */
+.kanji-menu .menu-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.kanji-menu .garden-total {
+  padding: 8px 16px; border: var(--outline-small); border-radius: var(--radius-chip); background: var(--highlight);
+  font-size: var(--text-body); font-weight: 800;
+}
+.kanji-menu .levels { display: flex; flex-direction: column; gap: 12px; }
+.kanji-menu .level {
+  display: grid; grid-template-columns: 120px 1fr auto; align-items: center; gap: 16px;
+  min-height: 70px; padding: 8px 20px;
+  background: var(--card); border: var(--outline); border-radius: var(--radius-tile);
+}
+.kanji-menu .level .name { font: 800 26px/1.1 var(--font-display); }
+.kanji-menu .level .line { font-size: var(--text-body); color: var(--ink-soft); }
+.kanji-menu .level .flowers { flex-wrap: nowrap; gap: 5px; }
+.kanji-menu .more { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: auto; }
+.kanji-menu .more .game { min-height: 88px; }
+
+/* A round: the sentence on the left, choices, Eva and the garden on the right */
+.kanji-round { grid-template-columns: 1fr 520px; }
+.round-right { display: flex; align-items: center; gap: 12px; }
+.round-right .stars { padding: 4px 16px 4px 10px; }
+.kanji-round .main-card { align-items: center; }
+.kanji-round .prompt { align-self: stretch; font: 800 var(--text-heading)/1.2 var(--font-display); }
+.sentence-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+
+.sentence { font-family: var(--font-ja); font-weight: 700; }
+.sentence.vertical {
+  writing-mode: vertical-rl;
+  font-size: 76px; line-height: 2.2; letter-spacing: .04em;
+  max-height: 100%;
+}
+.sentence rt { font-size: 22px; font-weight: 700; letter-spacing: 0; }
+.sentence .blank { position: relative; display: inline-block; }
+.sentence .box {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.3em; height: 1.3em; margin: .08em 0;
+  border: var(--outline); border-radius: 12px; background: var(--highlight);
+  vertical-align: middle;
+}
+.sentence .yomi {
+  position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%);
+  writing-mode: vertical-rl; white-space: nowrap;
+  font-size: 26px; line-height: 1; letter-spacing: 0;
+}
+.sentence .line-blank { border-left: 4px solid var(--ink); padding-left: 4px; background: var(--highlight); }
+.sentence .box.right, .sentence .line-blank.right { background: var(--correct); }
+.sentence.flat { font-size: 24px; line-height: 1.9; }
+.sentence.flat rt { font-size: 13px; }
+.sentence.flat .box { border-width: 2.5px; border-radius: 8px; width: auto; min-width: 1.3em; padding: 0 2px; }
+.sentence.flat .yomi { display: none; }
+.sentence.flat .line-blank { border-left: none; padding: 0 2px; border-bottom: 3px solid var(--ink); }
+
+.kanji-round .side { justify-content: flex-start; align-items: stretch; gap: 16px; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.choice {
+  position: relative; height: 150px;
+  border: var(--outline); border-radius: var(--radius-tile);
+  background: var(--card); color: var(--ink);
+  font: 700 78px/1 var(--font-ja);
+  cursor: pointer;
+}
+.choices.long .choice { font-size: 46px; }
+.choice:disabled { color: var(--ink); opacity: 1; cursor: default; }
+.choice:active:not(:disabled) { transform: scale(.97); }
+.choice .tag {
+  position: absolute; left: 0; right: 0; bottom: 10px;
+  font: 800 var(--text-label)/1 var(--font-body);
+}
+.choice.right, .choice.shown { background: var(--correct); }
+.choice.missed { background: var(--wrong); }
+
+.eva-row { display: flex; align-items: flex-end; gap: 12px; }
+.eva-row .eva { flex: none; width: 84px; height: 104px; }
+.eva-row .bubble { flex: 1; }
+.earned { display: inline-flex; align-items: center; gap: 4px; font: 800 20px/1 var(--font-display); vertical-align: middle; }
+.earned img { width: 24px; height: 24px; }
+
+.garden-strip {
+  margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 18px; background: var(--card); border: var(--outline); border-radius: var(--radius-tile);
+  font-size: 17px; font-weight: 800;
+}
+.garden-strip > span:first-child { white-space: nowrap; }
+.garden-strip .flowers { flex-wrap: nowrap; gap: 3px; }
+
+/* Results */
+.kanji-results .score { display: flex; align-items: baseline; gap: 16px; }
+.kanji-results .score .big { font: 800 72px/1 var(--font-display); }
+.kanji-results .score span:last-child { font-size: 22px; }
+.kanji-results .rewards { display: flex; flex-wrap: wrap; gap: 14px; }
+.kanji-results .reward {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 20px;
+  background: var(--highlight); border: var(--outline); border-radius: var(--radius-tile);
+  font: 800 24px/1 var(--font-display);
+}
+.kanji-results .reward img { width: 34px; height: 34px; }
+.missed-list {
+  list-style: none; margin: 0; padding: 0; min-height: 0; overflow-y: auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start;
+}
+.missed-list li {
+  display: flex; align-items: center; gap: 14px; padding: 10px 14px;
+  border: var(--outline); border-radius: var(--radius-tile); background: var(--card);
+}
+.missed-list .k {
+  flex: none; min-width: 64px; height: 64px; padding: 0 8px;
+  display: flex; align-items: center; justify-content: center;
+  border: var(--outline-small); border-radius: 16px; background: var(--highlight);
+  font: 700 36px/1 var(--font-ja);
+}

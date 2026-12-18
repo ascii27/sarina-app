@@ -10,5 +10,30 @@
     "story": "Stories, word games and a spelling bee are on the way. I can't wait!",
     "stable": "Your unicorn lives here. Soon you can spend your stars on treats!"
   },
-  "comingSoon": "Coming soon"
+  "comingSoon": "Coming soon",
+  "kanji": {
+    "menu": "Pick a level. When you get a kanji right 3 times in a row, a flower blooms!",
+    "menuMissed": "Some kanji want another try. Get a kanji right 3 times in a row and a flower blooms!",
+    "noMissed": "No missed kanji right now. Great job!",
+    "start": "Read the sentence, then tap the kanji that fits.",
+    "startOkurigana": "Read the sentence, then tap the kanji and kana that fit the line.",
+    "yes": [
+      "Yes!",
+      "Great job!",
+      "You got it!",
+      "Wonderful!",
+      "That's it!"
+    ],
+    "notQuite": "Not quite. Try once more!",
+    "hintIntro": "It is read {reading}.",
+    "reveal": "This one is {answer}. It will come back soon, so you can try again.",
+    "flower": "A new flower bloomed in your garden!",
+    "done": {
+      "all": "Every one right! Your garden loves you!",
+      "most": "Wonderful work! Just a few to practise.",
+      "some": "Nice work! Let's practise the missed ones.",
+      "few": "Kanji take practice. Let's try the missed ones again!"
+    },
+    "offline": "I can't reach the app right now. Let's try again."
+  }
 }

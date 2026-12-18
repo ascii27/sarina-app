@@ -1,6 +1,6 @@
 # Sarina App
 
-A learning app made for Sarina, a 3rd grader: math, kanji and English, with drills, games, tricks and tips, and stars to earn. It should be visual, fun and cute, and it will keep growing over time. It is a unicorn world: Home and four places (Math Meadow, Kanji Garden, Story Cottage, Unicorn Stable). The games are being built from the PRD (https://claude.ai/artifact/XH8DFpXFcNyqSHGvkiYAai), one Linear ticket at a time. Today only the kanji quiz works.
+A learning app made for Sarina, a 3rd grader: math, kanji and English, with drills, games, tricks and tips, and stars to earn. It should be visual, fun and cute, and it will keep growing over time. It is a unicorn world: Home and four places (Math Meadow, Kanji Garden, Story Cottage, Unicorn Stable). The games are being built from the PRD (https://claude.ai/artifact/XH8DFpXFcNyqSHGvkiYAai), one Linear ticket at a time. Today only the kanji quiz (Kanji Garden) works.
 
 - Notion (goals, history, idea backlog): https://app.notion.com/p/Sarina-App-43694d066c1a81b7892dd22f54273daf
 - Linear project "Sarina App" (P-ASC-9, team Ascii27): https://linear.app/ascii27/project/sarina-app-ab8eaf58eb38
@@ -11,14 +11,16 @@ A learning app made for Sarina, a 3rd grader: math, kanji and English, with dril
 
 - `server.js`: a Node `http` server with **no dependencies**. Keep it that way unless there's a strong reason; there is no `npm install` or build step.
 - `lib/progress.js`: game rules over the history file: stars per answer, the star balance, her profile. Rules live on the server (or in `data/`), never only in screen code, so a later React Native client can reuse them.
+- `lib/kanji.js`: Kanji Garden rules: flowers (right on the first try 3 times in a row), missed kanji (latest first try was a miss) and the order of a round (recent misses come sooner).
 - `public/index.html`: the app shell. It loads plain ES modules from `public/js/` (no framework, no build) and `public/css/app.css`, which imports `public/css/tokens.css`.
-  - `js/app.js`: hash routing (`#/home`, `#/math`, `#/kanji`, `#/story`, `#/stable`) and scaling the 1180 x 820 frame to the screen.
+  - `js/app.js`: hash routing (`#/home`, `#/math`, `#/kanji`, `#/story`, `#/stable`, `#/kanji/quiz`, `#/kanji/quiz/<1-5|missed|all>`) and scaling the 1180 x 820 frame to the screen.
   - `js/ui.js`: shared pieces, including `learnLayout` (top bar, main card, side column with Eva).
   - `js/places.js`: the four places and their games. `js/home.js` and `js/place.js` draw the screens.
-- `public/kanji.html`: the old kanji quiz, unchanged except for a button back to Kanji Garden. ASC-174 restyles it into the app.
+  - `js/kanji.js`: the kanji quiz: level menu with the garden, a round, and the results.
+- `/kanji.html` (the old quiz page) redirects to `#/kanji/quiz`.
 - `public/img/`: copies of `design/characters/*.svg`, plus the app icon (`icon.svg`, rendered to PNGs with `rsvg-convert`). `public/css/tokens.css` is a copy of `design/tokens.css`: change both together.
 - `public/manifest.webmanifest`: lets her add the app to the iPad's Home Screen.
-- `data/questions.json`: the kanji questions. `data/eva.json`: Eva's lines. The server re-reads data files on every request, so edits show up without a restart.
+- `data/questions.json`: the kanji questions. `data/eva.json`: Eva's lines (the kanji quiz lines are under `kanji`). The server re-reads data files on every request, so edits show up without a restart.
 - `deploy.sh` and `kanji-quiz.service`: deploy to the exe.dev VM, which runs a systemd service.
 - `design/`: the design styles for the app (style guide, tokens, characters, screen designs). Reference material, not served by the app. See Design below.
 
@@ -34,22 +36,25 @@ There are no tests or linter yet. To check a change, run the server and use the 
 ## API
 
 - `GET /api/questions[?level=N]`: the question list.
-- `POST /api/answers` `{ game?, session, label, n, chosen, ms?, hint? }`: the **server** decides whether the answer is right and how many stars it earns (2 for right on the first try with no hint, 1 for any other right answer). `game` defaults to `kanji`; only `kanji` is accepted until the other games are built. Returns `{ ok, stars, balance }`.
+- `POST /api/answers` `{ game?, session, label, n, chosen, ms?, hint? }`: the **server** decides whether the answer is right and how many stars it earns (2 for right on the first try with no hint, 1 for any other right answer). The try number is counted per session, so each round uses a new session. `game` defaults to `kanji`; only `kanji` is accepted until the other games are built. Returns `{ ok, stars, balance, try, bloomed }`, where `bloomed` is true when this answer grew a new flower.
 - `GET /api/me`: her star balance (worked out from history, never stored), owned treats, outfit and unicorn name.
 - `GET /api/content/:name`: a content file from `data/` (only names listed in `CONTENT` in `server.js`).
-- `GET /api/stats`: kanji tallies per question and the 30 most recent kanji sessions.
+- `GET /api/kanji`: the Kanji Garden: each level with its flowers, the missed kanji, and the number of flowers.
+- `GET /api/kanji/round/<level|missed|all>`: the questions for one round, in the order the server picked.
+- `GET /api/stats`: kanji tallies per question and the 30 most recent kanji sessions (no screen uses it now; handy for checking her progress).
 - `GET /healthz`: returns `ok`.
 
 ## Question format
 
 ```json
-{"n":1,"lv":1,"q":"[けん]{大会|たいかい}","answer":"県","wrong":["具","見","員"]}
+{"n":1,"lv":1,"q":"[けん]{大会|たいかい}","answer":"県","wrong":["具","見","員"],"hint":"Look for the one with 小 at the bottom."}
 ```
 
 - `n` is a unique id. Answer history refers to it, so never renumber or reuse an `n`.
 - `lv` is the level.
 - In `q`, `[reading]` marks the blank the kanji fills, and `{漢字|よみ}` is a word shown with its furigana.
 - `wrong` holds the distractors: kanji that look or sound similar.
+- `hint` is what Eva says after "It is read けん.": a part of the kanji to look for that the distractors don't have. It must never show the answer. Level 5 hints also say how much of the reading the kanji covers.
 
 ## Data
 
@@ -75,7 +80,6 @@ The short version:
 - Eva the robot is the helper on every learning screen. Her hints teach the strategy, not the answer, and she never says "wrong".
 - Stars are the reward and are spent on the unicorn in the Stable.
 
-The kanji quiz in `public/kanji.html` predates this design and has not been restyled yet (ASC-174).
 
 ## Working conventions
 

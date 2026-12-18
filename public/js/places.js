@@ -15,7 +15,7 @@ export const PLACES = [
     id: "kanji", name: "Kanji Garden", line: "Find the kanji that fits",
     badge: () => "星", ja: true,
     games: [
-      { name: "Kanji quiz", line: "Pick the kanji that fits the sentence", badge: () => "漢", ja: true, href: "/kanji.html" },
+      { name: "Kanji quiz", line: "Pick the kanji that fits the sentence", badge: () => "漢", ja: true, href: "#/kanji/quiz" },
     ],
   },
   {

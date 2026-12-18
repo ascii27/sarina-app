@@ -3,6 +3,7 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const progress = require("./lib/progress");
+const kanji = require("./lib/kanji");
 
 const PORT = Number(process.env.PORT) || 8000;
 const HOST = process.env.HOST || "0.0.0.0";
@@ -85,7 +86,8 @@ async function recordAnswer(req, res) {
   const result = check({ n, chosen });
   if (result.error) return sendJSON(res, 400, { error: result.error });
 
-  const attempt = progress.priorTries(loadHistory(), { session, game, n }) + 1;
+  const before = loadHistory();
+  const attempt = progress.priorTries(before, { session, game, n }) + 1;
   const usedHint = hint === true;
   const row = {
     t: new Date().toISOString(),
@@ -97,8 +99,9 @@ async function recordAnswer(req, res) {
     hint: usedHint,
     stars: progress.starsForAnswer({ ok: result.ok, attempt, hint: usedHint }),
   };
+  const bloomed = game === "kanji" && kanji.bloomedNow(before, row);
   fs.appendFileSync(HISTORY_FILE, JSON.stringify(row) + "\n");
-  sendJSON(res, 201, { ok: row.ok, stars: row.stars, balance: progress.profile(loadHistory()).stars });
+  sendJSON(res, 201, { ok: row.ok, stars: row.stars, balance: progress.profile(before).stars + row.stars, try: attempt, bloomed });
 }
 
 // GET /api/stats — per-question kanji tallies and recent kanji rounds.
@@ -138,6 +141,22 @@ const server = http.createServer(async (req, res) => {
       const level = url.searchParams.get("level");
       if (level) qs = qs.filter(q => String(q.lv) === level);
       return sendJSON(res, 200, qs);
+    }
+
+    if (url.pathname === "/api/kanji") return sendJSON(res, 200, kanji.garden(loadQuestions(), loadHistory()));
+
+    const kround = url.pathname.match(/^\/api\/kanji\/round\/(\d+|missed|all)$/);
+    if (kround) {
+      const spec = /^\d+$/.test(kround[1]) ? { kind: "level", lv: Number(kround[1]) } : { kind: kround[1] };
+      const questions = kanji.round(loadQuestions(), loadHistory(), spec);
+      if (spec.kind === "level" && !questions.length) return sendJSON(res, 404, { error: "unknown level" });
+      return sendJSON(res, 200, questions);
+    }
+
+    // The old kanji quiz page now lives in the app.
+    if (url.pathname === "/kanji.html") {
+      res.writeHead(302, { Location: "/#/kanji/quiz" });
+      return res.end();
     }
 
     if (url.pathname === "/api/stats") return sendJSON(res, 200, stats());

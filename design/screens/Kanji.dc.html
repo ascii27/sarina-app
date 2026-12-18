@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Kanji Garden: kanji practice</title>
+<title>Kanji Garden: kanji quiz</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -15,49 +15,32 @@ a{color:#35255A;text-decoration:none}a:hover{color:#4B2F8F}
 button{cursor:pointer}
 </style>
 </helmet>
-<div style="width: 1180px; height: 820px; box-sizing: border-box; padding: 28px 32px; background: #FDEBF2; font-family: 'Nunito', sans-serif; color: #35255A; display: flex; flex-direction: column; gap: 22px">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 20px">
-<a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; background: #FFFDF8; border: 3px solid #35255A; border-radius: 26px; padding: 10px 20px 10px 14px; font-weight: 800; font-size: 18px; line-height: 1"><svg aria-hidden="true" viewBox="0 0 24 24" style="width: 22px; height: 22px" fill="none" stroke="#35255A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Home</a>
+<!-- The kanji sentence quiz, as built in public/js/kanji.js (ASC-174). Kanji tracing was dropped. -->
+<div style="width: 1180px; height: 820px; box-sizing: border-box; padding: 28px 32px; background: #FDEBF2; font-family: 'Nunito', sans-serif; color: #35255A; display: flex; flex-direction: column; gap: 24px">
+<div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px">
+<a href="Main.dc.html" style="justify-self: start; display: flex; align-items: center; gap: 10px; background: #FFFDF8; border: 3px solid #35255A; border-radius: 30px; padding: 0 26px; min-height: 64px; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 22px; line-height: 1"><svg aria-hidden="true" viewBox="0 0 24 24" style="width: 28px; height: 28px" fill="none" stroke="#35255A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3zM9 20v-6h6v6"/></svg>Home</a>
 <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
-<span style="font-size: 15px; font-weight: 800; color: #3F3270">Kanji Garden · Today's kanji</span>
-<h1 style="margin: 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 34px; line-height: 1.1">Trace, read, remember</h1>
+<span style="font-size: 15px; font-weight: 800; color: #4A3A78">Kanji Garden · Level 1</span>
+<h1 style="margin: 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 34px; line-height: 1.1">Find the kanji that fits</h1>
 </div>
-<span style="background: #FFFDF8; border: 3px solid #35255A; border-radius: 26px; padding: 10px 18px; font-weight: 800; font-size: 17px; line-height: 1">Kanji 1 of 5</span>
+<div style="justify-self: end; display: flex; gap: 12px; align-items: center">
+<span style="background: #FFFDF8; border: 3px solid #35255A; border-radius: 26px; padding: 10px 18px; font-weight: 800; font-size: 17px; line-height: 1">1 of 10</span>
+<span style="background: #FFFDF8; border: 3px solid #35255A; border-radius: 26px; padding: 10px 18px; font-weight: 800; font-size: 17px; line-height: 1; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" viewBox="0 0 24 24" style="width: 28px; height: 28px"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFCF4A" stroke="#35255A" stroke-width="1.8" stroke-linejoin="round"/></svg><b style="font-family: 'Baloo 2', sans-serif; font-size: 26px">24</b> stars</span>
+</div>
 </div>
 
-<div style="flex-grow: 1; display: grid; grid-template-columns: 500px minmax(0, 1fr); gap: 24px">
-<div style="background: #FFFDF8; border: 3px solid #35255A; border-radius: 30px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
-<span style="font-size: 18px; font-weight: 800">Trace it with your finger</span>
-<div style="position: relative; width: 440px; height: 440px; box-sizing: border-box; border: 3px solid #35255A; border-radius: 24px; background: #ffffff; overflow: hidden">
-<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 50%; border-top: 3px dashed #C9BCF5"></div>
-<div aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 50%; border-left: 3px dashed #C9BCF5"></div>
-<div lang="ja" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 700; font-size: 340px; line-height: 1; color: #E3DAF7">星</div>
-<span style="position: absolute; left: 14px; top: 12px; background: #F4ECFF; border: 2.5px solid #35255A; border-radius: 14px; padding: 4px 12px; font-weight: 800; font-size: 16px">9 strokes</span>
-</div>
-<div style="display: flex; gap: 12px">
-<button type="button" style="background: #FFFDF8; color: #35255A; border: 3px solid #35255A; border-radius: 26px; padding: 14px 24px; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 20px; line-height: 1">Clear</button>
-<button type="button" style="background: #FFFDF8; color: #35255A; border: 3px solid #35255A; border-radius: 26px; padding: 14px 24px; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 20px; line-height: 1">Show stroke order</button>
+<div style="flex-grow: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 24px">
+<div style="background: #FFFDF8; border: 3px solid #35255A; border-radius: 30px; padding: 28px 32px; display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.2">Which kanji goes in the box?</h2>
+<div style="flex-grow: 1; display: flex; align-items: center; justify-content: center">
+<!-- Written top to bottom like her worksheets. The reading of the blank sits beside the box. -->
+<p lang="ja" style="margin: 0; writing-mode: vertical-rl; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 700; font-size: 76px; line-height: 2.2; letter-spacing: .04em"><span style="position: relative; display: inline-block"><span style="display: inline-flex; align-items: center; justify-content: center; width: 1.3em; height: 1.3em; box-sizing: border-box; border: 3px solid #35255A; border-radius: 12px; background: {{ boxBg }}; vertical-align: middle">{{ boxText }}</span><span style="position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; white-space: nowrap; font-size: 26px; line-height: 1; letter-spacing: 0">けん</span></span><ruby>大会<rt style="font-size: 22px">たいかい</rt></ruby></p>
 </div>
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 16px">
-<div style="background: #FFFDF8; border: 3px solid #35255A; border-radius: 30px; padding: 20px 24px; display: flex; gap: 22px; align-items: center">
-<div lang="ja" style="flex: none; width: 120px; height: 120px; box-sizing: border-box; border: 3px solid #35255A; border-radius: 24px; background: #FFF3C9; display: flex; align-items: center; justify-content: center; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 700; font-size: 84px; line-height: 1">星</div>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 36px; line-height: 1">star</span>
-<div lang="ja" style="display: flex; flex-wrap: wrap; gap: 8px; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 700; font-size: 20px">
-<span style="background: #F4ECFF; border: 2.5px solid #35255A; border-radius: 14px; padding: 4px 12px">くん ほし</span>
-<span style="background: #F4ECFF; border: 2.5px solid #35255A; border-radius: 14px; padding: 4px 12px">おん セイ</span>
-</div>
-<div lang="ja" style="font-family: 'Zen Maru Gothic', sans-serif; font-weight: 500; font-size: 20px; line-height: 1.5">星空 <span style="color: #4A3A78">ほしぞら</span> ・ 流れ星 <span style="color: #4A3A78">ながれぼし</span></div>
-</div>
-</div>
-
-<div style="background: #FFFDF8; border: 3px solid #35255A; border-radius: 30px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
-<h2 style="margin: 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.2">How do you read this kanji?</h2>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
-<sc-for list="{{ choices }}" as="c" hint-placeholder-count="3"><button type="button" lang="ja" onClick="{{ c.pick }}" style="height: 84px; border: 3px solid #35255A; border-radius: 22px; background: {{ c.bg }}; color: #35255A; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 700; font-size: 34px; line-height: 1">{{ c.text }}</button></sc-for>
-</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+<sc-for list="{{ choices }}" as="c" hint-placeholder-count="4"><button type="button" lang="ja" onClick="{{ c.pick }}" style="position: relative; height: 150px; border: 3px solid #35255A; border-radius: 24px; background: {{ c.bg }}; color: #35255A; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 700; font-size: 78px; line-height: 1">{{ c.text }}<span style="position: absolute; left: 0; right: 0; bottom: 10px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px">{{ c.tag }}</span></button></sc-for>
 </div>
 
 <div style="display: flex; align-items: flex-end; gap: 12px">
@@ -71,18 +54,12 @@ button{cursor:pointer}
 <circle cx="20" cy="84" r="7" fill="#EAF4FF" stroke="#35255A" stroke-width="3.5"/><circle cx="80" cy="84" r="7" fill="#EAF4FF" stroke="#35255A" stroke-width="3.5"/>
 <circle cx="38" cy="113" r="7" fill="#35255A"/><circle cx="62" cy="113" r="7" fill="#35255A"/>
 </svg>
-<p aria-live="polite" style="flex-grow: 1; margin: 0; background: #F4ECFF; border: 3px solid #35255A; border-radius: 22px 22px 22px 6px; padding: 14px 16px; font-size: 18px; font-weight: 700; line-height: 1.35">{{ evaText }}</p>
+<p aria-live="polite" style="flex-grow: 1; margin: 0; background: #FFFDF8; border: 3px solid #35255A; border-radius: 24px 24px 24px 6px; padding: 16px 18px; font-size: 18px; font-weight: 700; line-height: 1.35"><strong style="font-weight: 800">Eva: </strong>{{ evaText }}</p>
 </div>
 
-<div style="margin-top: auto; background: #FFFDF8; border: 3px solid #35255A; border-radius: 24px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px">
-<span style="font-size: 17px; font-weight: 800">Your garden: a flower blooms for every kanji you learn</span>
-<div aria-hidden="true" style="display: flex; gap: 8px">
-<span style="width: 26px; height: 26px; border-radius: 13px; background: #F08BB4; border: 2.5px solid #35255A; box-sizing: border-box"></span>
-<span style="width: 26px; height: 26px; border-radius: 13px; background: #F9D65C; border: 2.5px solid #35255A; box-sizing: border-box"></span>
-<span style="width: 26px; height: 26px; border-radius: 13px; background: #9B86E8; border: 2.5px solid #35255A; box-sizing: border-box"></span>
-<span style="width: 26px; height: 26px; border-radius: 13px; background: #ffffff; border: 2.5px dashed #35255A; box-sizing: border-box"></span>
-<span style="width: 26px; height: 26px; border-radius: 13px; background: #ffffff; border: 2.5px dashed #35255A; box-sizing: border-box"></span>
-</div>
+<div style="margin-top: auto; background: #FFFDF8; border: 3px solid #35255A; border-radius: 24px; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="font-size: 17px; font-weight: 800; white-space: nowrap">Your garden · Level 1</span>
+<div aria-hidden="true" style="display: flex; gap: 3px"><svg viewBox="0 0 32 32" style="width: 26px; height: 26px"><circle cx="16" cy="8.5" r="6.2" fill="#F08BB4" stroke="#35255A" stroke-width="2.2"/><circle cx="16" cy="8.5" r="6.2" transform="rotate(72 16 16)" fill="#F08BB4" stroke="#35255A" stroke-width="2.2"/><circle cx="16" cy="8.5" r="6.2" transform="rotate(144 16 16)" fill="#F08BB4" stroke="#35255A" stroke-width="2.2"/><circle cx="16" cy="8.5" r="6.2" transform="rotate(216 16 16)" fill="#F08BB4" stroke="#35255A" stroke-width="2.2"/><circle cx="16" cy="8.5" r="6.2" transform="rotate(288 16 16)" fill="#F08BB4" stroke="#35255A" stroke-width="2.2"/><circle cx="16" cy="16" r="5" fill="#FFF3C9" stroke="#35255A" stroke-width="2.2"/></svg><svg viewBox="0 0 32 32" style="width: 26px; height: 26px"><circle cx="16" cy="8.5" r="6.2" fill="#F9D65C" stroke="#35255A" stroke-width="2.2"/><circle cx="16" cy="8.5" r="6.2" transform="rotate(72 16 16)" fill="#F9D65C" stroke="#35255A" stroke-width="2.2"/><circle cx="16" cy="8.5" r="6.2" transform="rotate(144 16 16)" fill="#F9D65C" stroke="#35255A" stroke-width="2.2"/><circle cx="16" cy="8.5" r="6.2" transform="rotate(216 16 16)" fill="#F9D65C" stroke="#35255A" stroke-width="2.2"/><circle cx="16" cy="8.5" r="6.2" transform="rotate(288 16 16)" fill="#F9D65C" stroke="#35255A" stroke-width="2.2"/><circle cx="16" cy="16" r="5" fill="#FFF3C9" stroke="#35255A" stroke-width="2.2"/></svg><svg viewBox="0 0 32 32" style="width: 26px; height: 26px"><circle cx="16" cy="8.5" r="6.2" fill="#9B86E8" stroke="#35255A" stroke-width="2.2"/><circle cx="16" cy="8.5" r="6.2" transform="rotate(72 16 16)" fill="#9B86E8" stroke="#35255A" stroke-width="2.2"/><circle cx="16" cy="8.5" r="6.2" transform="rotate(144 16 16)" fill="#9B86E8" stroke="#35255A" stroke-width="2.2"/><circle cx="16" cy="8.5" r="6.2" transform="rotate(216 16 16)" fill="#9B86E8" stroke="#35255A" stroke-width="2.2"/><circle cx="16" cy="8.5" r="6.2" transform="rotate(288 16 16)" fill="#9B86E8" stroke="#35255A" stroke-width="2.2"/><circle cx="16" cy="16" r="5" fill="#FFF3C9" stroke="#35255A" stroke-width="2.2"/></svg><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFDF8; border: 2.5px dashed #35255A; box-sizing: border-box"></span><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFDF8; border: 2.5px dashed #35255A; box-sizing: border-box"></span><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFDF8; border: 2.5px dashed #35255A; box-sizing: border-box"></span><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFDF8; border: 2.5px dashed #35255A; box-sizing: border-box"></span><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFDF8; border: 2.5px dashed #35255A; box-sizing: border-box"></span><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFDF8; border: 2.5px dashed #35255A; box-sizing: border-box"></span><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFDF8; border: 2.5px dashed #35255A; box-sizing: border-box"></span></div>
 </div>
 </div>
 </div>
@@ -92,19 +69,31 @@ button{cursor:pointer}
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { picked: null };
+this.state = { missed: [], done: false };
 }
 renderVals() {
-const picked = this.state.picked;
-const opts = [
-{ id: 'a', text: 'つき', ok: false },
-{ id: 'b', text: 'ほし', ok: true },
-{ id: 'c', text: 'そら', ok: false }
-];
-const sel = opts.find((o) => o.id === picked);
+const { missed, done } = this.state;
+const opts = ['具', '県', '見', '員'];
+const answer = '県';
+const pick = (t) => {
+if (done || missed.includes(t)) return;
+if (t === answer) this.setState({ done: true });
+else this.setState({ missed: [...missed, t], done: missed.length >= 1 });
+};
+const right = done && !missed.includes(answer) && missed.length < 2;
 return {
-choices: opts.map((o) => ({ text: o.text, bg: o.id !== picked ? '#FFFDF8' : o.ok ? '#BDEBC8' : '#FBD3D0', pick: () => this.setState({ picked: o.id }) })),
-evaText: !sel ? 'This one is a favorite of mine. You collect them every day!' : sel.ok ? 'Yes! 星 is ほし, a star. A new flower is growing in your garden.' : 'Close! Look at the reading chips above and try once more.'
+choices: opts.map((t) => ({
+text: t,
+bg: missed.includes(t) ? '#FBD3D0' : (done && t === answer) ? '#BDEBC8' : '#FFFDF8',
+tag: missed.includes(t) ? 'Not quite' : (done && t === answer) ? (right ? 'Yes!' : 'This one') : '',
+pick: () => pick(t)
+})),
+boxText: done ? answer : '',
+boxBg: right ? '#BDEBC8' : '#FFF3C9',
+evaText: !missed.length && !done ? 'Read the sentence, then tap the kanji that fits.'
+: right ? (missed.length ? 'Yes! It is 県. +1 star' : 'Yes! It is 県. +2 stars')
+: done ? 'This one is 県. It will come back soon, so you can try again.'
+: 'Not quite. Try once more! It is read けん. Look for the one with 小 at the bottom.'
 };
 }
 }
