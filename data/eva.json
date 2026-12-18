@@ -2,10 +2,15 @@
   "home": {
     "hello": "Hi Sarina! Shall we visit Kanji Garden today?",
     "button": "Go to Kanji Garden",
-    "buttonTo": "kanji"
+    "buttonTo": "kanji",
+    "warmup": "Hi Sarina! Shall we start with today's quick warm-up?",
+    "warmupButton": "Start warm-up",
+    "firstTrick": "Hi Sarina! Shall we learn a number trick in Math Meadow?",
+    "firstTrickButton": "Learn a trick",
+    "warmupDone": "Great warm-up today! Shall we visit Kanji Garden next?"
   },
   "places": {
-    "math": "Math Meadow is where we learn number tricks. They are almost ready!",
+    "math": "Math Meadow has number tricks that make big sums easy. Start with a warm-up or learn a trick!",
     "kanji": "Let's find the kanji that fits each sentence. You can do it!",
     "story": "Stories, word games and a spelling bee are on the way. I can't wait!",
     "stable": "Your unicorn lives here. Soon you can spend your stars on treats!"
@@ -34,6 +39,40 @@
       "some": "Nice work! Let's practise the missed ones.",
       "few": "Kanji take practice. Let's try the missed ones again!"
     },
+    "offline": "I can't reach the app right now. Let's try again."
+  },
+  "math": {
+    "tricks": "Pick a trick. Get 8 of 10 right and fast in Speedy tricks to earn its badge!",
+    "unitBadge": "You have the badge for this trick. You are speedy!",
+    "unitNoBadge": "Get 8 of 10 right and fast in Speedy tricks to earn the badge.",
+    "lessonTip": "How this trick is taught",
+    "tryStart": "Fill in each box. I will help you with every step.",
+    "speedyStart": "Fast answers without a hint earn 2 stars. Stuck? I can show the trick.",
+    "showTrick": "Here is the trick. Fill in each box.",
+    "yes": [
+      "Yes!",
+      "Great job!",
+      "You got it!",
+      "Wonderful!",
+      "That's it!"
+    ],
+    "boxYes": "Yes! Next box.",
+    "notQuite": "Not quite. Try again, or ask Eva for the trick.",
+    "notQuiteSteps": "Not quite. Try once more!",
+    "boxShown": "This one is {value}. Let's keep going.",
+    "fastStars": "Speedy, 2 stars!",
+    "oneStar": "1 star!",
+    "reveal": "It is {answer}. This one will come back soon, so you can try again.",
+    "badge": "You earned the {name} badge!",
+    "tryDone": "You did every step! Now let's make it speedy.",
+    "speedyDone": {
+      "badge": "You earned a badge! Your unicorn is so proud.",
+      "most": "So speedy! Keep going and the badge is yours.",
+      "some": "Nice work! The slow ones will come back for practice.",
+      "few": "Tricks take practice. Try the steps again, then get speedy!"
+    },
+    "warmupSummary": "You answered {n} problems and earned {stars} stars for your unicorn.",
+    "warmupFirst": "We have not learned a trick yet, so let's warm up with Make 10!",
     "offline": "I can't reach the app right now. Let's try again."
   }
 }

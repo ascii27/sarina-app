@@ -7,8 +7,8 @@ export const PLACES = [
     id: "math", name: "Math Meadow", line: "Number tricks, then speedy tricks",
     badge: () => "8+5",
     games: [
-      { name: "Trick lessons", line: "See a trick, then try it with Eva", badge: () => "8+6" },
-      { name: "Speedy tricks", line: "Practise your tricks until they are quick", badge: () => "×9" },
+      { name: "Daily warm-up", line: "Six quick problems from your tricks", badge: () => "×9", href: "#/math/warmup" },
+      { name: "Number tricks", line: "See a trick, try it with Eva, then get speedy", badge: () => "8+6", href: "#/math/tricks" },
     ],
   },
   {

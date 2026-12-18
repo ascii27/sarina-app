@@ -37,6 +37,7 @@ h1, h2, h3, p { margin: 0; }
 /* Places: each has its own background */
 body[data-place="home"]   { --place-bg: var(--bg-home); }
 body[data-place="math"]   { --place-bg: var(--bg-math-drill); }
+body[data-place="math-lesson"] { --place-bg: var(--bg-math-lesson); }
 body[data-place="kanji"]  { --place-bg: var(--bg-kanji); }
 body[data-place="story"]  { --place-bg: var(--bg-story); }
 body[data-place="stable"] { --place-bg: var(--bg-stable); }
@@ -307,3 +308,168 @@ body[data-place="stable"] { --place-bg: var(--bg-stable); }
   border: var(--outline-small); border-radius: 16px; background: var(--highlight);
   font: 700 36px/1 var(--font-ja);
 }
+
+/* ---------- Math Meadow ---------- */
+.medal { display: inline-block; flex: none; }
+.medal svg { display: block; width: 100%; height: 100%; }
+.medal.empty { border: var(--outline-small); border-style: dashed; border-color: var(--ghost); border-radius: 50%; }
+
+/* The trick list */
+.math-tricks { grid-template-columns: minmax(0, 1fr) 300px; }
+.math-tricks .main-card { padding: 24px 24px; gap: 14px; }
+.math-tricks .menu-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.math-tricks .badge-total {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px 6px 8px; border: var(--outline-small); border-radius: var(--radius-chip); background: var(--highlight);
+  font-size: var(--text-body); font-weight: 800;
+}
+.tricks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex: 1; min-height: 0; grid-auto-rows: 1fr; }
+.trick {
+  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 12px;
+  background: var(--card); border: var(--outline); border-radius: var(--radius-tile);
+}
+.trick .num {
+  flex: none; width: 42px; height: 42px; border-radius: 50%; border: var(--outline);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--rainbow-yellow); font: 800 24px/1 var(--font-display);
+}
+.trick .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.trick .name { font: 800 20px/1.05 var(--font-display); }
+.trick .line { font-size: 15px; line-height: 1.25; }
+.stage-marks { display: grid; grid-template-columns: auto auto; justify-items: center; align-items: center; gap: 4px; flex: none; }
+.stage-marks .medal { grid-column: 1 / -1; grid-row: 1; }
+.stage-marks .mark { width: 14px; height: 14px; border-radius: 50%; border: var(--outline-small); background: var(--card); }
+.stage-marks .mark.on { background: var(--rainbow-green); }
+
+/* One trick */
+.math-unit .example {
+  align-self: stretch; text-align: center; padding: 18px 20px;
+  background: var(--highlight); border: var(--outline); border-radius: var(--radius-tile);
+  font: 800 52px/1.1 var(--font-display);
+}
+.math-unit .stage .chip.done { background: var(--correct); }
+.math-unit .stage .best { display: flex; align-items: center; gap: 10px; font-size: var(--text-label); font-weight: 800; flex: none; }
+.side .bubble .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* 1. See it: the lesson (design/screens/MakingTens.dc.html) */
+.lesson {
+  display: grid; grid-template-columns: minmax(0, 1fr) 270px; grid-template-rows: auto 1fr auto;
+  gap: 22px 24px; padding: var(--pad-screen);
+}
+.lesson .main-card { align-items: center; justify-content: center; gap: 24px; padding: 22px 24px; }
+.lesson .equation { font: 800 92px/1 var(--font-display); letter-spacing: 1px; white-space: nowrap; }
+.lesson .explain {
+  align-self: stretch; display: flex; flex-direction: column; gap: 4px; padding: 14px 20px;
+  background: var(--highlight); border: var(--outline); border-radius: 22px;
+}
+.lesson .explain h2 { font: 800 30px/1.15 var(--font-display); }
+.lesson .explain p { font-size: 22px; line-height: 1.35; }
+.lesson .side { justify-content: flex-start; align-items: stretch; gap: 16px; }
+.bubble.from-right { border-radius: 24px 24px 6px 24px; }
+.lesson .side .eva.big { align-self: flex-end; width: 140px; height: 174px; margin: 0; }
+.lesson .how { margin-top: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 6px; border-radius: 22px; font-size: 16px; line-height: 1.35; }
+.lesson .how .label { font-size: var(--text-label); }
+.lesson .how ol { margin: 0; padding-left: 22px; }
+.lesson-nav { grid-column: 1 / -1; display: flex; justify-content: space-between; }
+.lesson-nav .btn { padding: 0 34px; }
+.step-dots { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; }
+.step-dots .dot { width: 18px; height: 18px; border-radius: 50%; border: var(--outline); background: var(--card); }
+.step-dots .dot.on { background: var(--rainbow-yellow); }
+
+/* Lesson pictures (public/js/math-pictures.js) */
+.picture { display: flex; align-items: center; justify-content: center; gap: 20px; }
+.pic-item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.pic-label { font: 800 34px/1 var(--font-display); }
+.pic-op { font: 800 48px/1 var(--font-display); padding-bottom: 40px; }
+.ten-frame {
+  display: grid; grid-template-columns: repeat(5, 56px); gap: 8px; padding: 12px;
+  background: var(--tint-lilac); border: var(--outline); border-radius: 20px;
+}
+.ten-frame.second { background: var(--bg-kanji); }
+.ten-frame .dot { width: 56px; height: 56px; border-radius: 50%; border: 3px solid transparent; }
+.ten-frame .dot.p { background: var(--rainbow-purple); border-color: var(--ink); }
+.ten-frame .dot.k { background: var(--pink); border-color: var(--ink); }
+.ten-frame .dot.g { border: 3px dashed var(--ghost); }
+.blocks svg { display: block; overflow: visible; }
+.groups { display: grid; grid-template-columns: repeat(var(--n, 5), 76px); gap: 10px; }
+.group {
+  height: 60px; display: flex; align-items: center; justify-content: center;
+  border: var(--outline); border-radius: 16px; font: 800 26px/1 var(--font-display);
+}
+.group.g { border: 3px dashed var(--ghost); color: var(--ghost); background: none; }
+.num-cards { display: flex; align-items: flex-start; gap: 16px; }
+.num-cards .pic-op { padding: 30px 0 0; }
+.num-card-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.num-card {
+  min-width: 110px; height: 110px; padding: 0 16px; display: flex; align-items: center; justify-content: center;
+  background: var(--card); border: var(--outline); border-radius: var(--radius-tile);
+  font: 800 64px/1 var(--font-display);
+}
+.num-card.hl { background: var(--highlight); }
+.num-card.g { border: 3px dashed var(--ghost); }
+.num-card-wrap .note { font-size: 18px; font-weight: 800; }
+
+/* 2 and 3. A round with the number pad (design/screens/FactSprint.dc.html) */
+.math-round { grid-template-columns: minmax(0, 1fr) 372px; }
+.math-round .main-card { align-items: center; padding: 24px 28px; gap: 16px; }
+.math-round .progress { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; white-space: nowrap; }
+.math-round.speedy .progress .seg, .math-round.warmup .progress .seg { width: 38px; }
+.math-round.warmup .progress .seg { width: 44px; }
+.math-round .progress .seg { width: 44px; height: 16px; border-radius: 8px; border: var(--outline); background: var(--card); }
+.math-round .progress .seg.done { background: var(--rainbow-green); }
+.math-round .progress .seg.now { background: var(--rainbow-yellow); }
+.math-round.try .progress .seg { width: 52px; }
+
+.math-round .box {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.6em; height: 1.35em; padding: 0 .2em;
+  border: var(--outline); border-radius: .3em; background: var(--card);
+  vertical-align: middle;
+}
+.math-round .box.active { border: 4px dashed var(--ink); background: var(--highlight); }
+.math-round .box.right, .math-round .box.shown { background: var(--correct); }
+.math-round .box.missed { background: var(--wrong); }
+
+.math-round .hero {
+  margin-top: auto; display: flex; align-items: center; gap: .18em; white-space: nowrap;
+  font: 800 120px/1 var(--font-display);
+}
+.math-round .hero .box { min-width: 1.45em; height: 1.25em; border-radius: 28px; font-size: .87em; padding: 0 .15em; }
+.math-round .steps { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; font: 800 40px/1 var(--font-display); }
+.math-round .steps .sum { font-size: 60px; align-self: center; margin-bottom: 6px; }
+.math-round .step-line { display: flex; align-items: center; gap: .25em; white-space: pre; }
+.math-round .feedback { min-height: 30px; font-size: 22px; font-weight: 800; line-height: 1.3; text-align: center; }
+.math-round .eva-row { align-self: stretch; margin-top: auto; }
+.math-round .eva-row .eva { width: 84px; height: 104px; }
+.math-round .eva-row .bubble {
+  flex-direction: row; align-items: center; justify-content: space-between; gap: 16px;
+  background: var(--tint-lilac); border-radius: 22px 22px 22px 6px;
+}
+.math-round .eva-row .bubble .btn { flex: none; align-self: center; min-height: var(--touch-min); font-size: 19px; padding: 0 18px; }
+
+.pad {
+  padding: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-content: center;
+}
+.key {
+  height: 124px; border: var(--outline); border-radius: var(--radius-tile);
+  background: var(--card); color: var(--ink);
+  font: 800 54px/1 var(--font-display); cursor: pointer;
+}
+.key:active:not(:disabled) { transform: scale(.97); }
+.key:disabled { opacity: 1; color: var(--ink); background: var(--locked); cursor: default; }
+.key.clear { background: var(--tint-lilac); font-size: 30px; }
+.key.go { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-size: 30px; }
+
+/* Results */
+.math-results .main-card { align-items: center; justify-content: center; text-align: center; }
+.math-results .big-star { width: 120px; height: 120px; }
+.math-results .score { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.math-results .score .big { font: 800 64px/1.05 var(--font-display); }
+.math-results .score span:last-child:not(.big) { font-size: 24px; }
+.math-results .rewards { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.math-results .reward {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 20px;
+  background: var(--highlight); border: var(--outline); border-radius: var(--radius-tile);
+  font: 800 24px/1 var(--font-display);
+}
+.math-results .reward img { width: 34px; height: 34px; }

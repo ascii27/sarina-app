@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="192" height="192">
+<!-- A Math Meadow trick badge: a yellow rosette with a star and two ribbons. Earned for 8 of 10
+     right and fast in one Speedy tricks round. Before it is earned the spot is a dashed circle. -->
+<path d="M15 30l-5 15 7-3 4 6 4-13z" fill="#F08BB4" stroke="#35255A" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M33 30l5 15-7-3-4 6-4-13z" fill="#9B86E8" stroke="#35255A" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="24" cy="21" r="16" fill="#F9D65C" stroke="#35255A" stroke-width="3"/>
+<path d="M24 11.5l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="#FFFDF8" stroke="#35255A" stroke-width="2" stroke-linejoin="round"/>
+</svg>

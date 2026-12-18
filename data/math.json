@@ -1,0 +1,295 @@
+{
+  "rounds": {"try": 8, "speedy": 10, "warmup": 6, "badgeFast": 8, "learnedAfter": 8},
+  "units": [
+    {
+      "id": 1,
+      "trick": "make10",
+      "name": "Make 10",
+      "example": "8 + 6 = 8 + 2 + 4 = 14",
+      "rule": "one- or two-digit number ending in 6 to 9, plus a one-digit number that goes past the next ten",
+      "fastMs": 3000,
+      "tip": "When you see an 8 or a 9, think: how many more to make a ten?",
+      "lesson": [
+        { "equation": "8 + 6 = ?", "title": "8 is close to 10",
+          "body": "Look at the purple frame. Only 2 spaces are empty. 8 needs 2 more to make 10.",
+          "tip": "When you see an 8 or a 9, think: how many more to make 10?",
+          "picture": {"kind": "frames", "frames": [{"cells": "PPPPPPPPGG", "label": "8"}, {"cells": "KKKKKK", "label": "6"}], "ops": ["+"]} },
+        { "equation": "8 + 2 + 4 = ?", "title": "Take 2 from the 6",
+          "body": "Slide 2 pink dots into the purple frame. Now it is a full 10, and 4 dots are left.",
+          "tip": "We split the 6 into 2 and 4. Nothing is lost. The dots just moved.",
+          "picture": {"kind": "frames", "frames": [{"cells": "PPPPPPPPKK", "label": "10"}, {"cells": "GGKKKK", "label": "4"}], "ops": ["+"]} },
+        { "equation": "10 + 4 = 14", "title": "Adding to 10 is easy",
+          "body": "A full ten and 4 more make 14. So 8 + 6 = 14.",
+          "tip": "You made a ten! This works for 9 + 4, 7 + 5 and lots more.",
+          "picture": {"kind": "frames", "frames": [{"cells": "PPPPPPPPKK", "label": "10"}, {"cells": "KKKK", "label": "4"}], "ops": ["+"]} },
+        { "equation": "28 + 6 = 30 + 4 = 34", "title": "Bigger numbers too",
+          "body": "28 needs 2 more to make 30. Take 2 from the 6, and 4 is left. 30 + 4 = 34.",
+          "tip": "Look at the ones. How many more to make the next ten?",
+          "picture": {"kind": "blocks", "groups": [{"rods": "PP", "cubes": "PPPPPPPPGG", "label": "28"}, {"cubes": "KKKKKK", "label": "6"}], "ops": ["+"]} }
+      ],
+      "steps": [
+        { "line": "{a} + {b} = {a} + [need] + [rest]", "hint": "How many more does {a} need to make {ten}? Take that from the {b}." },
+        { "line": "= [ten] + {rest}", "hint": "{a} and {need} make a ten. What ten is it?" },
+        { "line": "= [answer]", "hint": "{ten} + {rest}. Adding to a ten is easy!" }
+      ]
+    },
+    {
+      "id": 2,
+      "trick": "leftToRight",
+      "name": "Add left to right",
+      "example": "34 + 17 = 40 + 11 = 51",
+      "rule": "two-digit + two-digit",
+      "fastMs": 6000,
+      "tip": "Add the tens first, then the ones, then put them together.",
+      "lesson": [
+        { "equation": "34 + 17 = ?", "title": "Tens and ones",
+          "body": "34 is 3 tens and 4 ones. 17 is 1 ten and 7 ones.",
+          "tip": "We read from left to right, so start with the big part: the tens.",
+          "picture": {"kind": "blocks", "groups": [{"rods": "PPP", "cubes": "PPPP", "label": "34"}, {"rods": "K", "cubes": "KKKKKKK", "label": "17"}], "ops": ["+"]} },
+        { "equation": "30 + 10 = 40", "title": "Add the tens first",
+          "body": "3 tens and 1 ten make 4 tens. That is 40.",
+          "tip": "Tens are easy to add. Just count the rods.",
+          "picture": {"kind": "blocks", "groups": [{"rods": "PPPK", "label": "40"}]} },
+        { "equation": "4 + 7 = 11", "title": "Then add the ones",
+          "body": "4 ones and 7 ones make 11 ones.",
+          "tip": "11 ones is 1 ten and 1 more.",
+          "picture": {"kind": "blocks", "groups": [{"cubes": "PPPPKKKKKKK", "label": "11"}]} },
+        { "equation": "40 + 11 = 51", "title": "Put them together",
+          "body": "40 and 11 make 51. So 34 + 17 = 51.",
+          "tip": "Tens, then ones, then together. You can do it all in your head!",
+          "picture": {"kind": "blocks", "groups": [{"rods": "PPPKK", "cubes": "K", "label": "51"}]} }
+      ],
+      "steps": [
+        { "line": "{at} + {bt} = [tens]", "hint": "Add the tens first: {at} and {bt}." },
+        { "line": "{ao} + {bo} = [ones]", "hint": "Now add the ones: {ao} and {bo}." },
+        { "line": "{tens} + {ones} = [answer]", "hint": "Put the tens and the ones together." }
+      ]
+    },
+    {
+      "id": 3,
+      "trick": "roundAdd",
+      "name": "Round and adjust: adding",
+      "example": "47 + 9 = 57 − 1 = 56",
+      "rule": "two-digit + a number ending in 8 or 9",
+      "fastMs": 6000,
+      "tip": "Adding 9? Add 10, then take 1 away.",
+      "lesson": [
+        { "equation": "47 + 9 = ?", "title": "9 is almost 10",
+          "body": "9 is just 1 less than 10. And adding 10 is easy!",
+          "tip": "Look for numbers that end in 9 or 8. They are almost a ten.",
+          "picture": {"kind": "blocks", "groups": [{"rods": "PPPP", "cubes": "PPPPPPP", "label": "47"}, {"cubes": "KKKKKKKKK", "label": "9"}], "ops": ["+"]} },
+        { "equation": "47 + 10 = 57", "title": "Add 10 instead",
+          "body": "Pretend the 9 is a 10. 47 + 10 = 57. But that is 1 too many.",
+          "tip": "Adding 10 just makes the tens go up by 1.",
+          "picture": {"kind": "blocks", "groups": [{"rods": "PPPP", "cubes": "PPPPPPP", "label": "47"}, {"rods": "N", "label": "10"}], "ops": ["+"]} },
+        { "equation": "57 − 1 = 56", "title": "Take the extra 1 away",
+          "body": "We added 1 extra, so take 1 away. 57 − 1 = 56. So 47 + 9 = 56.",
+          "tip": "Round up, then fix it. Adding 19? Add 20, then take 1 away.",
+          "picture": {"kind": "blocks", "groups": [{"rods": "PPPPK", "cubes": "PPPPPPG", "label": "56"}]} }
+      ],
+      "steps": [
+        { "line": "{b} is close to [R]", "hint": "What ten is {b} close to?" },
+        { "line": "{a} + {R} = [up]", "hint": "Add the ten. That is the easy part!" },
+        { "line": "{up} − {d} = [answer]", "hint": "We added {d} too many, so take {d} away." }
+      ]
+    },
+    {
+      "id": 4,
+      "trick": "roundSub",
+      "name": "Round and adjust: taking away",
+      "example": "63 − 29 = 63 − 30 + 1 = 34",
+      "rule": "two-digit − a smaller number ending in 8 or 9",
+      "fastMs": 7000,
+      "tip": "Taking away 29? Take away 30, then give 1 back.",
+      "lesson": [
+        { "equation": "63 − 29 = ?", "title": "29 is almost 30",
+          "body": "29 is just 1 less than 30. Taking away 30 is easy!",
+          "tip": "Look for numbers that end in 9 or 8.",
+          "picture": {"kind": "blocks", "groups": [{"rods": "PPPPPP", "cubes": "PPP", "label": "63"}]} },
+        { "equation": "63 − 30 = 33", "title": "Take away 30",
+          "body": "Take away 3 tens. 63 − 30 = 33. But we took away 1 too many.",
+          "tip": "Taking away tens just makes the tens go down.",
+          "picture": {"kind": "blocks", "groups": [{"rods": "PPPGGG", "cubes": "PPP", "label": "33"}]} },
+        { "equation": "33 + 1 = 34", "title": "Give 1 back",
+          "body": "We took 1 extra, so give 1 back. 33 + 1 = 34. So 63 − 29 = 34.",
+          "tip": "Took away too many? Give the extra back.",
+          "picture": {"kind": "blocks", "groups": [{"rods": "PPP", "cubes": "PPPK", "label": "34"}]} }
+      ],
+      "steps": [
+        { "line": "{b} is close to [R]", "hint": "What ten is {b} close to?" },
+        { "line": "{a} − {R} = [down]", "hint": "Take away the ten. That is the easy part!" },
+        { "line": "{down} + {d} = [answer]", "hint": "We took away {d} too many, so give {d} back." }
+      ]
+    },
+    {
+      "id": 5,
+      "trick": "breakApart",
+      "name": "Break apart",
+      "example": "24 × 3 = 60 + 12 = 72",
+      "rule": "two-digit (11 to 49) × one-digit (3 to 9)",
+      "fastMs": 8000,
+      "tip": "Break the big number into tens and ones. Times each part, then add.",
+      "lesson": [
+        { "equation": "24 × 3 = ?", "title": "3 groups of 24",
+          "body": "24 × 3 means 3 groups of 24. Each 24 is 2 tens and 4 ones.",
+          "tip": "Big numbers are easier in parts.",
+          "picture": {"kind": "blocks", "groups": [{"rods": "PP", "cubes": "PPPP", "label": "24"}, {"rods": "PP", "cubes": "PPPP", "label": "24"}, {"rods": "PP", "cubes": "PPPP", "label": "24"}], "ops": ["+", "+"]} },
+        { "equation": "20 × 3 = 60", "title": "Times the tens",
+          "body": "2 tens, 3 times, make 6 tens. 20 × 3 = 60.",
+          "tip": "2 × 3 = 6, so 20 × 3 = 60. Just put a 0 on the end.",
+          "picture": {"kind": "blocks", "groups": [{"rods": "PPPPPP", "label": "60"}]} },
+        { "equation": "4 × 3 = 12", "title": "Times the ones",
+          "body": "4 ones, 3 times, make 12 ones.",
+          "tip": "You know your times tables. Use them!",
+          "picture": {"kind": "blocks", "groups": [{"cubes": "KKKKKKKKKKKK", "label": "12"}]} },
+        { "equation": "60 + 12 = 72", "title": "Add the parts",
+          "body": "60 and 12 make 72. So 24 × 3 = 72.",
+          "tip": "Tens times, ones times, then add. You can do it all in your head!",
+          "picture": {"kind": "blocks", "groups": [{"rods": "PPPPPP", "label": "60"}, {"cubes": "KKKKKKKKKKKK", "label": "12"}], "ops": ["+"]} }
+      ],
+      "steps": [
+        { "line": "{at} × {b} = [x]", "hint": "Times the tens first: {t1} × {b}, then put a 0 on the end." },
+        { "line": "{ao} × {b} = [y]", "hint": "Now times the ones: {ao} × {b}." },
+        { "line": "{x} + {y} = [answer]", "hint": "Add the two parts together." }
+      ]
+    },
+    {
+      "id": 6,
+      "trick": "times5",
+      "name": "Times 5",
+      "example": "48 × 5 = 480 ÷ 2 = 240",
+      "rule": "two-digit × 5",
+      "fastMs": 8000,
+      "tip": "Times 5? Times 10, then cut it in half.",
+      "lesson": [
+        { "equation": "48 × 5 = ?", "title": "5 is half of 10",
+          "body": "48 × 5 means 5 groups of 48. 5 groups is half of 10 groups.",
+          "tip": "Times 10 is easy. Can we use it?",
+          "picture": {"kind": "groups", "boxes": "PPPPP", "value": "48", "label": "5 groups of 48"} },
+        { "equation": "48 × 10 = 480", "title": "Times 10 is easy",
+          "body": "10 groups of 48 is 480. Just put a 0 on the end.",
+          "tip": "Times 10: put a 0 on the end.",
+          "picture": {"kind": "groups", "boxes": "PPPPPPPPPP", "value": "48", "label": "10 groups: 480"} },
+        { "equation": "480 ÷ 2 = 240", "title": "Now cut it in half",
+          "body": "We only want 5 groups, so take half. Half of 480 is 240. So 48 × 5 = 240.",
+          "tip": "Half of 480: half of 400 is 200, and half of 80 is 40.",
+          "picture": {"kind": "groups", "boxes": "PPPPPGGGGG", "value": "48", "label": "Half: 240"} }
+      ],
+      "steps": [
+        { "line": "{a} × 10 = [ten]", "hint": "Times 10 is easy: put a 0 on the end of {a}." },
+        { "line": "{ten} ÷ 2 = [answer]", "hint": "5 is half of 10, so cut {ten} in half." }
+      ]
+    },
+    {
+      "id": 7,
+      "trick": "times9",
+      "name": "Times 9",
+      "example": "9 × 23 = 230 − 23 = 207",
+      "rule": "9 × two-digit",
+      "fastMs": 10000,
+      "tip": "Times 9? Times 10, then take one group away.",
+      "lesson": [
+        { "equation": "9 × 23 = ?", "title": "9 groups of 23",
+          "body": "9 is just 1 less than 10. And times 10 is easy!",
+          "tip": "Look for a 9. It is almost a 10.",
+          "picture": {"kind": "groups", "boxes": "PPPPPPPPP", "value": "23", "label": "9 groups of 23"} },
+        { "equation": "10 × 23 = 230", "title": "Make it 10 groups",
+          "body": "Add one more group to make 10. 10 × 23 = 230.",
+          "tip": "Times 10: put a 0 on the end.",
+          "picture": {"kind": "groups", "boxes": "PPPPPPPPPK", "value": "23", "label": "10 groups: 230"} },
+        { "equation": "230 − 23 = 207", "title": "Take one group away",
+          "body": "That is one group too many, so take 23 away. 230 − 23 = 207. So 9 × 23 = 207.",
+          "tip": "10 groups, take 1 group away. That leaves 9 groups.",
+          "picture": {"kind": "groups", "boxes": "PPPPPPPPPG", "value": "23", "label": "9 groups: 207"} }
+      ],
+      "steps": [
+        { "line": "10 × {b} = [ten]", "hint": "Times 10 is easy: put a 0 on the end of {b}." },
+        { "line": "{ten} − {b} = [answer]", "hint": "9 groups is 1 group less than 10, so take {b} away." }
+      ]
+    },
+    {
+      "id": 8,
+      "trick": "times11",
+      "name": "Times 11",
+      "example": "11 × 25 = 275",
+      "rule": "11 × two-digit whose digits add up to 9 or less",
+      "fastMs": 6000,
+      "tip": "Times 11? Split the digits and put their sum in the middle.",
+      "lesson": [
+        { "equation": "11 × 25 = ?", "title": "Split the digits",
+          "body": "Pull the 2 and the 5 apart. Leave a space in the middle.",
+          "tip": "Times 11 has a magic trick!",
+          "picture": {"kind": "cards", "cards": [{"t": "2"}, {"t": "?", "ghost": true}, {"t": "5"}]} },
+        { "equation": "2 + 5 = 7", "title": "Add them",
+          "body": "Add the two digits: 2 + 5 = 7. Put the 7 in the middle.",
+          "tip": "Only the middle is new. The 2 and the 5 stay where they are.",
+          "picture": {"kind": "cards", "cards": [{"t": "2"}, {"t": "7", "hl": true, "note": "2 + 5"}, {"t": "5"}]} },
+        { "equation": "11 × 25 = 275", "title": "That's the answer!",
+          "body": "11 × 25 = 275. Check it: 10 × 25 is 250, and one more 25 makes 275.",
+          "tip": "This trick works when the two digits add up to 9 or less.",
+          "picture": {"kind": "cards", "cards": [{"t": "275", "hl": true, "note": "250 + 25"}]} }
+      ],
+      "steps": [
+        { "line": "{bt} + {bo} = [mid]", "hint": "Split {b} into {bt} and {bo}, then add them." },
+        { "line": "Put {mid} in the middle: [answer]", "hint": "Write {bt}, then {mid}, then {bo}." }
+      ]
+    },
+    {
+      "id": 9,
+      "trick": "doubleHalve",
+      "name": "Double and halve",
+      "example": "16 × 25 = 8 × 50 = 400",
+      "rule": "even two-digit × 5, 15, 25, 35 or 50",
+      "fastMs": 10000,
+      "tip": "Cut one number in half and double the other. The answer stays the same!",
+      "lesson": [
+        { "equation": "16 × 25 = ?", "title": "Half and double",
+          "body": "Cut one number in half and double the other. The answer stays the same!",
+          "tip": "Look for a 5, 25 or 50. Doubling makes them nice and round.",
+          "picture": {"kind": "cards", "cards": [{"t": "16", "note": "cut in half"}, {"t": "×", "op": true}, {"t": "25", "note": "double"}]} },
+        { "equation": "8 × 50 = ?", "title": "Do it once",
+          "body": "Half of 16 is 8. Double 25 is 50. 8 × 50 is the same as 16 × 25.",
+          "tip": "Half of one, double the other.",
+          "picture": {"kind": "cards", "cards": [{"t": "8", "hl": true, "note": "half of 16"}, {"t": "×", "op": true}, {"t": "50", "hl": true, "note": "double 25"}]} },
+        { "equation": "4 × 100 = 400", "title": "Do it again!",
+          "body": "Half of 8 is 4. Double 50 is 100. 4 × 100 = 400. So 16 × 25 = 400.",
+          "tip": "Keep going until it is easy, like a number times 10 or 100.",
+          "picture": {"kind": "cards", "cards": [{"t": "4", "hl": true, "note": "half of 8"}, {"t": "×", "op": true}, {"t": "100", "hl": true, "note": "double 50"}]} }
+      ],
+      "steps": [
+        { "line": "Half of {a} = [ha]", "hint": "Cut {a} in half." },
+        { "line": "Double {b} = [db]", "hint": "Double means 2 times: {b} + {b}." },
+        { "line": "{ha} × {db} = [answer]", "hint": "This one is easier, and the answer is the same as {a} × {b}!" }
+      ]
+    },
+    {
+      "id": 10,
+      "trick": "roundTimes",
+      "name": "Round and adjust: times",
+      "example": "59 × 7 = 420 − 7 = 413",
+      "rule": "two-digit ending in 8 or 9 × one-digit (3 to 9)",
+      "fastMs": 10000,
+      "tip": "Times 59? Times 60, then take the extras away.",
+      "lesson": [
+        { "equation": "59 × 7 = ?", "title": "59 is almost 60",
+          "body": "59 is just 1 less than 60. And 60 × 7 is easy: 6 × 7 = 42, so 60 × 7 = 420.",
+          "tip": "Look for numbers that end in 9 or 8.",
+          "picture": {"kind": "groups", "boxes": "PPPPPPP", "value": "59", "label": "7 groups of 59"} },
+        { "equation": "60 × 7 = 420", "title": "Times 60 instead",
+          "body": "Pretend each group is 60. 60 × 7 = 420. But each group has 1 extra.",
+          "tip": "6 × 7 = 42, so 60 × 7 = 420.",
+          "picture": {"kind": "groups", "boxes": "KKKKKKK", "value": "60", "label": "7 groups of 60"} },
+        { "equation": "420 − 7 = 413", "title": "Take the extras away",
+          "body": "7 groups with 1 extra in each is 7 extra. 420 − 7 = 413. So 59 × 7 = 413.",
+          "tip": "Round up, then take the extras away.",
+          "picture": {"kind": "cards", "cards": [{"t": "420"}, {"t": "−", "op": true}, {"t": "7", "note": "1 extra in each group"}, {"t": "=", "op": true}, {"t": "413", "hl": true}]} }
+      ],
+      "steps": [
+        { "line": "{a} is close to [R]", "hint": "What ten is {a} close to?" },
+        { "line": "{R} × {b} = [big]", "hint": "Times the ten: {R1} × {b}, then put a 0 on the end." },
+        { "line": "{d} × {b} = [extra]", "hint": "Each of the {b} groups has {d} extra." },
+        { "line": "{big} − {extra} = [answer]", "hint": "Take the extras away." }
+      ]
+    }
+  ]
+}

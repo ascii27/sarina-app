@@ -4,14 +4,16 @@ const fs = require("node:fs");
 const path = require("node:path");
 const progress = require("./lib/progress");
 const kanji = require("./lib/kanji");
+const math = require("./lib/math");
 
 const PORT = Number(process.env.PORT) || 8000;
 const HOST = process.env.HOST || "0.0.0.0";
 const PUBLIC_DIR = path.join(__dirname, "public");
 const DATA_DIR = path.join(__dirname, "data");
 const QUESTIONS_FILE = path.join(DATA_DIR, "questions.json");
+const MATH_FILE = path.join(DATA_DIR, "math.json");
 // Content files served by GET /api/content/:name. Add a name here when its game is built.
-const CONTENT = new Set(["eva"]);
+const CONTENT = new Set(["eva", "math"]);
 // Answer history lives outside the app folder so deploys never overwrite it.
 const HISTORY_FILE = process.env.HISTORY_FILE || path.join(__dirname, "var", "history.jsonl");
 fs.mkdirSync(path.dirname(HISTORY_FILE), { recursive: true });
@@ -38,6 +40,10 @@ function loadQuestions() {
   return JSON.parse(fs.readFileSync(QUESTIONS_FILE, "utf8"));
 }
 
+function loadMath() {
+  return JSON.parse(fs.readFileSync(MATH_FILE, "utf8"));
+}
+
 function loadHistory() {
   let text;
   try { text = fs.readFileSync(HISTORY_FILE, "utf8"); } catch { return []; }
@@ -62,8 +68,8 @@ function readBody(req, limit = 4096) {
   });
 }
 
-// Checkers decide whether an answer is right, one per game. Each returns
-// { error } for a question or choice it doesn't know, or { ok, extra } where extra is added to the row.
+// Checkers decide whether an answer is right, one per game. Each returns { error } for a question or
+// choice it doesn't know, or { ok, fast?, chosen?, extra } where extra is added to the row.
 const CHECKERS = {
   kanji({ n, chosen }) {
     const q = loadQuestions().find(x => x.n === n);
@@ -71,38 +77,62 @@ const CHECKERS = {
     if (chosen !== q.answer && !q.wrong.includes(chosen)) return { error: "unknown choice" };
     return { ok: chosen === q.answer, extra: { lv: q.lv } };
   },
+  math(body) {
+    return math.check(loadMath(), body);
+  },
 };
 
-// POST /api/answers  { game?, session, label, n, chosen, ms?, hint? }
+// POST /api/answers  { game?, session, label, n, chosen, ms?, hint?, unit?, mode? }
 // The server decides whether it is right and how many stars it earns. `game` defaults to kanji,
-// so the old kanji body still works.
+// so the old kanji body still works. Math answers also send `unit` and `mode` (try, speedy, warmup).
 async function recordAnswer(req, res) {
   let body;
   try { body = JSON.parse(await readBody(req)); } catch { return sendJSON(res, 400, { error: "bad json" }); }
-  const { game = "kanji", session, label, n, chosen, ms, hint } = body || {};
+  const { game = "kanji", session, label, n, ms: rawMs, hint, unit, mode } = body || {};
   if (typeof session !== "string" || !/^[\w-]{1,64}$/.test(session)) return sendJSON(res, 400, { error: "bad session" });
   const check = CHECKERS[game];
   if (!check) return sendJSON(res, 400, { error: "unknown game" });
-  const result = check({ n, chosen });
+  const ms = Number.isFinite(rawMs) && rawMs >= 0 ? Math.round(Math.min(rawMs, 3_600_000)) : null;
+  const result = check({ n, chosen: body?.chosen, ms, unit, mode });
   if (result.error) return sendJSON(res, 400, { error: result.error });
+  const chosen = result.chosen ?? body.chosen;
 
   const before = loadHistory();
   const attempt = progress.priorTries(before, { session, game, n }) + 1;
-  const usedHint = hint === true;
+  // "Try it" shows the steps, so it always counts as a hint.
+  const usedHint = hint === true || result.hint === true;
   const row = {
     t: new Date().toISOString(),
     session,
     label: typeof label === "string" ? label.slice(0, 40) : "",
     game, n, ...result.extra, chosen, ok: result.ok,
     try: attempt,
-    ms: Number.isFinite(ms) && ms >= 0 ? Math.round(Math.min(ms, 3_600_000)) : null,
+    ms,
     hint: usedHint,
-    stars: progress.starsForAnswer({ ok: result.ok, attempt, hint: usedHint }),
+    stars: progress.starsForAnswer({ ok: result.ok, attempt, hint: usedHint, fast: result.fast }),
   };
   const bloomed = game === "kanji" && kanji.bloomedNow(before, row);
+  const badge = game === "math" && math.badgeNow(loadMath(), before, row);
   fs.appendFileSync(HISTORY_FILE, JSON.stringify(row) + "\n");
-  sendJSON(res, 201, { ok: row.ok, stars: row.stars, balance: progress.profile(before).stars + row.stars, try: attempt, bloomed });
+  sendJSON(res, 201, { ok: row.ok, stars: row.stars, balance: progress.profile(before).stars + row.stars, try: attempt,
+    bloomed, fast: result.fast ?? null, badge });
 }
+
+// POST /api/math/seen  { unit }: she watched a trick's lesson to the end.
+async function recordLesson(req, res) {
+  let body;
+  try { body = JSON.parse(await readBody(req)); } catch { return sendJSON(res, 400, { error: "bad json" }); }
+  const unit = loadMath().units.find(u => u.id === body?.unit);
+  if (!unit) return sendJSON(res, 400, { error: "unknown unit" });
+  fs.appendFileSync(HISTORY_FILE, JSON.stringify({ t: new Date().toISOString(), type: "lesson", game: "math", unit: unit.id }) + "\n");
+  sendJSON(res, 201, { ok: true });
+}
+
+// Her time zone offset from the app (Date.getTimezoneOffset), for "today".
+const tzOf = url => {
+  const tz = Number(url.searchParams.get("tz"));
+  return Number.isInteger(tz) && Math.abs(tz) <= 14 * 60 ? tz : 0;
+};
 
 // GET /api/stats — per-question kanji tallies and recent kanji rounds.
 function stats() {
@@ -132,6 +162,7 @@ const server = http.createServer(async (req, res) => {
 
   try {
     if (url.pathname === "/api/answers" && req.method === "POST") return await recordAnswer(req, res);
+    if (url.pathname === "/api/math/seen" && req.method === "POST") return await recordLesson(req, res);
     if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, "Method Not Allowed");
 
     if (url.pathname === "/healthz") return send(res, 200, "ok");
@@ -151,6 +182,17 @@ const server = http.createServer(async (req, res) => {
       const questions = kanji.round(loadQuestions(), loadHistory(), spec);
       if (spec.kind === "level" && !questions.length) return sendJSON(res, 404, { error: "unknown level" });
       return sendJSON(res, 200, questions);
+    }
+
+    if (url.pathname === "/api/math") return sendJSON(res, 200, math.meadow(loadMath(), loadHistory(), { tz: tzOf(url) }));
+
+    if (url.pathname === "/api/math/warmup") return sendJSON(res, 200, math.warmupRound(loadMath(), loadHistory()));
+
+    const mround = url.pathname.match(/^\/api\/math\/round\/(\d+)\/(try|speedy)$/);
+    if (mround) {
+      const problems = math.round(loadMath(), loadHistory(), Number(mround[1]), mround[2]);
+      if (!problems) return sendJSON(res, 404, { error: "unknown unit" });
+      return sendJSON(res, 200, problems);
     }
 
     // The old kanji quiz page now lives in the app.
