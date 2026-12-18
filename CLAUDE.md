@@ -1,6 +1,6 @@
 # Sarina App
 
-A learning app made for Sarina, a 3rd grader: math, kanji and English, with drills, games, tricks and tips, and stars to earn. It should be visual, fun and cute, and it will keep growing over time. It is a unicorn world: Home and four places (Math Meadow, Kanji Garden, Story Cottage, Unicorn Stable). The games are being built from the PRD (https://claude.ai/artifact/XH8DFpXFcNyqSHGvkiYAai), one Linear ticket at a time. Today the kanji quiz (Kanji Garden) and the number tricks with the daily warm-up (Math Meadow) work.
+A learning app made for Sarina, a 3rd grader: math, kanji and English, with drills, games, tricks and tips, and stars to earn. It should be visual, fun and cute, and it will keep growing over time. It is a unicorn world: Home and four places (Math Meadow, Kanji Garden, Story Cottage, Unicorn Stable). The games are being built from the PRD (https://claude.ai/artifact/XH8DFpXFcNyqSHGvkiYAai), one Linear ticket at a time. Today the kanji quiz (Kanji Garden), the number tricks with the daily warm-up (Math Meadow), and Story time with Word match (Story Cottage) work.
 
 - Notion (goals, history, idea backlog): https://app.notion.com/p/Sarina-App-43694d066c1a81b7892dd22f54273daf
 - Linear project "Sarina App" (P-ASC-9, team Ascii27): https://linear.app/ascii27/project/sarina-app-ab8eaf58eb38
@@ -12,18 +12,20 @@ A learning app made for Sarina, a 3rd grader: math, kanji and English, with dril
 - `server.js`: a Node `http` server with **no dependencies**. Keep it that way unless there's a strong reason; there is no `npm install` or build step.
 - `lib/progress.js`: game rules over the history file: stars per answer, the star balance, her profile. Rules live on the server (or in `data/`), never only in screen code, so a later React Native client can reuse them.
 - `lib/kanji.js`: Kanji Garden rules: flowers (right on the first try 3 times in a row), missed kanji (latest first try was a miss) and the order of a round (recent misses come sooner).
+- `lib/story.js`: Story Cottage rules: which stories are open (the first, then one more for each finished story), checking story questions (the reply quotes the sentence or names the paragraph to re-read), the finish bonus, the words she has read and a Word match round (missed words first), and checking word answers.
 - `lib/math.js`: Math Meadow rules: how each trick makes problems and the numbers in its steps, checking an answer from the problem key, "fast", badges (8 of 10 right and fast in one speedy round), learned tricks (8 right in "try it"), the daily warm-up and which problems come back (latest first try was missed, slow or hinted).
 - `public/index.html`: the app shell. It loads plain ES modules from `public/js/` (no framework, no build) and `public/css/app.css`, which imports `public/css/tokens.css`.
-  - `js/app.js`: hash routing (`#/home`, `#/math`, `#/kanji`, `#/story`, `#/stable`, `#/kanji/quiz`, `#/kanji/quiz/<1-5|missed|all>`, `#/math/tricks`, `#/math/trick/<id>[/see|/try|/speedy]`, `#/math/warmup`) and scaling the 1180 x 820 frame to the screen.
+  - `js/app.js`: hash routing (`#/home`, `#/math`, `#/kanji`, `#/story`, `#/stable`, `#/kanji/quiz`, `#/kanji/quiz/<1-5|missed|all>`, `#/math/tricks`, `#/math/trick/<id>[/see|/try|/speedy]`, `#/math/warmup`, `#/story/time`, `#/story/time/<id>`, `#/story/words`) and scaling the 1180 x 820 frame to the screen.
   - `js/ui.js`: shared pieces, including `learnLayout` (top bar, main card, side column with Eva).
   - `js/places.js`: the four places and their games. `js/home.js` and `js/place.js` draw the screens.
   - `js/kanji.js`: the kanji quiz: level menu with the garden, a round, and the results.
   - `js/math.js`: Math Meadow: the trick list, a trick's page, the lesson ("See it"), and rounds with the number pad ("Try it", "Speedy tricks", the warm-up). `js/math-pictures.js` draws the lesson pictures (ten-frames, base-ten blocks, groups, number cards).
+  - `js/story.js`: Story Cottage: the story shelf, a story with its questions and story words, and Word match (match words to meanings, then fill the gap). `js/story-pictures.js` draws the picture on top of each story.
   - `js/sound.js`: the sound effects (Web Audio tones, no sound files) and the on/off switch on Home. Every button and link gets the tap sound from one listener; a button can pick another sound with `data-sound="<name>"` or none with `data-sound="none"`. See Sounds in `design/README.md`.
 - `/kanji.html` (the old quiz page) redirects to `#/kanji/quiz`.
 - `public/img/`: copies of `design/characters/*.svg`, plus the app icon (`icon.svg`, rendered to PNGs with `rsvg-convert`). `public/css/tokens.css` is a copy of `design/tokens.css`: change both together.
 - `public/manifest.webmanifest`: lets her add the app to the iPad's Home Screen.
-- `data/questions.json`: the kanji questions. `data/math.json`: the number tricks (see Math tricks below). `data/eva.json`: Eva's lines (the kanji quiz lines are under `kanji`, Math Meadow's under `math`). The server re-reads data files on every request, so edits show up without a restart.
+- `data/questions.json`: the kanji questions. `data/math.json`: the number tricks (see Math tricks below). `data/stories.json`: the stories (see Stories below). `data/eva.json`: Eva's lines (the kanji quiz lines are under `kanji`, Math Meadow's under `math`). The server re-reads data files on every request, so edits show up without a restart.
 - `deploy.sh` and `kanji-quiz.service`: deploy to the exe.dev VM, which runs a systemd service.
 - `design/`: the design styles for the app (style guide, tokens, characters, screen designs). Reference material, not served by the app. See Design below.
 
@@ -64,11 +66,14 @@ Rules:
 ## API
 
 - `GET /api/questions[?level=N]`: the question list.
-- `POST /api/answers` `{ game?, session, label, n, chosen, ms?, hint?, unit?, mode? }`: the **server** decides whether the answer is right and how many stars it earns (2 for right on the first try with no hint, 1 for any other right answer; math also needs it to be fast). The try number is counted per session, so each round uses a new session. `game` is `kanji` (the default) or `math`. Math answers send `unit`, `mode` (`try`, `speedy` or `warmup`) and `n`, the problem key such as `"47+9"` or `"9x23"`: the server works the answer out from the key, and "try" answers always count as a hint. Returns `{ ok, stars, balance, try, bloomed, fast, badge }`, where `bloomed` is true when this answer grew a new flower and `badge` when it earned a trick's badge.
+- `POST /api/answers` `{ game?, session, label, n, chosen, ms?, hint?, unit?, mode? }`: the **server** decides whether the answer is right and how many stars it earns (2 for right on the first try with no hint, 1 for any other right answer; math also needs it to be fast). The try number is counted per session, so each round uses a new session. `game` is `kanji` (the default), `math`, `story` or `words`. Math answers send `unit`, `mode` (`try`, `speedy` or `warmup`) and `n`, the problem key such as `"47+9"` or `"9x23"`: the server works the answer out from the key, and "try" answers always count as a hint. Story answers send `game: "story"`, `n` (`"<story>-<question>"`) and `chosen` (the choice index); they earn 2 stars on the first try, 1 on the second and none after. The reply adds `quote` and `para` when right, `para` (the paragraph to re-read) after a first miss, and `answer` with `quote` after a second miss; the answer that finishes a story also returns `finished: { bonus, opened }` (3 bonus stars, and the story it opened). Word match answers send `game: "words"`, `mode` (`match`: `chosen` is the meaning; `gap`: `chosen` is the word) and `n`, the word; a gap reply has `answer` once it is right or missed twice. Returns `{ ok, stars, balance, try, bloomed, fast, badge }`, where `bloomed` is true when this answer grew a new flower and `badge` when it earned a trick's badge.
 - `GET /api/math[?tz=<minutes>]`: Math Meadow: each trick with `seen`, `learned`, `bestFast` and `badge`, the learned tricks, and `warmupDoneToday` (in her time zone: `tz` is `Date.getTimezoneOffset()`).
 - `GET /api/math/round/<unit>/<try|speedy>`: the problems for a round (8 or 10), each `{ unit, n, text, steps }`, where `steps` are lines of text and boxes (the last box is the answer). Speedy rounds bring back up to 4 problems she was slow on or missed.
 - `GET /api/math/warmup`: today's warm-up: 6 problems mixed from learned tricks (the first trick if none yet).
 - `POST /api/math/seen` `{ unit }`: she watched a trick's lesson to the end.
+- `GET /api/story`: Story Cottage: each story with `unlocked` and `finished`, and how many story words she has read.
+- `GET /api/story/<id>`: one open story without its answers (403 while locked): `paragraphs`, `words` with meanings, and `questions`, each `{ n, q, choices }` with `n` like `"1-2"`.
+- `GET /api/words/round`: a Word match round from the words of finished stories (404 before the first): `match: { words, meanings }` (up to 6) and `gap: [{ n, sentence, choices }]` (up to 4).
 - `GET /api/me`: her star balance (worked out from history, never stored), owned treats, outfit and unicorn name.
 - `GET /api/content/:name`: a content file from `data/` (only names listed in `CONTENT` in `server.js`).
 - `GET /api/kanji`: the Kanji Garden: each level with its flowers, the missed kanji, and the number of flowers.
@@ -100,9 +105,20 @@ Rules:
 
 To add a trick: add its generator and `vars()` to `TRICKS` in `lib/math.js`, then its entry in `data/math.json`. `npm test` checks every trick's steps add up to the answer.
 
+## Stories
+
+`data/stories.json` has `rounds` (Word match sizes, the finish bonus, and `starTries`: tries that can earn stars) and `stories`, in reading order:
+
+- `id`: the story number, also stored in history rows. Never renumber.
+- `title`, `paragraphs` (120 to 200 words in all, for a 3rd grader), and `picture` (see `public/js/story-pictures.js`).
+- `questions`: 3 each, `{ q, choices (3), answer (index), para, quote }`. `quote` is the sentence that shows the answer, copied exactly from paragraph `para`.
+- `words`: up to 5, `{ word, meaning, gap, wrong }`. `word` is spelled as it appears in the story and must be unique across stories (Word match answers are keyed by it). `gap` is a "fill the gap" sentence with `___`, and `wrong` the 2 other choices.
+
+`npm test` checks the word counts, that quotes and words are in the text, and that words are unique.
+
 ## Data
 
-Answer history is an append-only JSONL file. Answer rows carry `game`, `try`, `ms`, `hint` and `stars` (math rows also `unit`, `mode` and `fast`, with `n` as the problem key); a `lesson` row marks a trick's lesson as watched; rows from before the unicorn world have none of these and count as kanji answers worth 2 stars when right. Purchases and unicorn changes will be rows in the same file (see `lib/progress.js`). Its path is `HISTORY_FILE`: `/home/exedev/kanji-quiz-data/history.jsonl` on the VM, `var/history.jsonl` locally (gitignored). It lives outside the app folder so deploys never overwrite it. Don't delete or rewrite it: it is Sarina's progress record.
+Answer history is an append-only JSONL file. Answer rows carry `game`, `try`, `ms`, `hint` and `stars` (math rows also `unit`, `mode` and `fast`, with `n` as the problem key); story rows also carry `story`, words rows `mode`; a `lesson` row marks a trick's lesson as watched; a `bonus` row with `reason: "story"` is a finished story (3 stars, and it opens the next story); rows from before the unicorn world have none of these and count as kanji answers worth 2 stars when right. Purchases and unicorn changes will be rows in the same file (see `lib/progress.js`). Its path is `HISTORY_FILE`: `/home/exedev/kanji-quiz-data/history.jsonl` on the VM, `var/history.jsonl` locally (gitignored). It lives outside the app folder so deploys never overwrite it. Don't delete or rewrite it: it is Sarina's progress record.
 
 ## Design
 
@@ -110,8 +126,8 @@ The app's look is defined in `design/`. **Read `design/README.md` before buildin
 
 - `design/README.md`: the style guide (the unicorn world idea, colors, type, shapes, layout, characters, how Eva talks, learning patterns).
 - `design/tokens.css`: colors, fonts, sizes and shapes as CSS variables. Use these values; don't invent new ones.
-- `design/characters/`: SVGs of the unicorn, Eva the helper robot, the bunny and the star. Reuse them rather than redrawing.
-- `design/previews/*.png`: a picture of each designed screen (home, making tens, speedy facts, story time, kanji, star shop).
+- `design/characters/`: SVGs of the unicorn, Eva the helper robot, the bunny, the fairy, the elf and the star. Reuse them rather than redrawing.
+- `design/previews/*.png`: a picture of each designed screen (home, making tens, speedy facts, story time, word match, fill the gap, kanji, star shop).
 - `design/screens/*.dc.html`: the source of each designed screen, exported from the design canvas. Reference only: they need the canvas runtime and are not app code. Read them for exact markup, sizes and copy.
 - Design canvas (editable): https://claude.ai/artifact/RMQSoV7hWrWvbhxpUve2BE
 

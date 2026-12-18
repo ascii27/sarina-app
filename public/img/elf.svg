@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 112" role="img" aria-label="Tibby the elf" stroke="#35255A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<rect x="36" y="88" width="10" height="16" rx="4" fill="#FFF3E8"/><rect x="50" y="88" width="10" height="16" rx="4" fill="#FFF3E8"/>
+<path d="M30 106c0-5 4-7 9-7h7v7zM66 106c0-5-4-7-9-7h-7v7z" fill="#9B86E8"/>
+<path d="M36 70l-10 14M60 70l10 14" fill="none"/><circle cx="25" cy="86" r="4.5" fill="#FFF3E8"/><circle cx="71" cy="86" r="4.5" fill="#FFF3E8"/>
+<path d="M34 64h28l6 30H28z" fill="#7ED49A"/><path d="M31 80h34" fill="none"/><rect x="43" y="76" width="10" height="8" rx="2" fill="#F9D65C" stroke-width="3"/>
+<path d="M30 44L10 34l18 18zM66 44l20-10-18 18z" fill="#FFF3E8"/>
+<circle cx="48" cy="46" r="19" fill="#FFF3E8"/>
+<path d="M27 38L50 4l19 34z" fill="#7ED49A"/><rect x="25" y="34" width="46" height="9" rx="4.5" fill="#F7A65A"/>
+<circle cx="50" cy="6" r="6" fill="#F9D65C"/>
+<circle cx="41" cy="50" r="3" fill="#35255A" stroke="none"/><circle cx="55" cy="50" r="3" fill="#35255A" stroke="none"/>
+<circle cx="35" cy="57" r="4" fill="#F8B6CF" stroke="none"/><circle cx="61" cy="57" r="4" fill="#F8B6CF" stroke="none"/>
+<path d="M44 57q4 3.5 8 0" fill="none" stroke-width="3"/>
+</svg>

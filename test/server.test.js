@@ -82,3 +82,46 @@ test("kanji answers still work", async () => {
   assert.equal(r.status, 201);
   assert.deepEqual([r.body.ok, r.body.stars], [true, 2]);
 });
+
+test("story time: locked stories, answers, the finish bonus and word match", async () => {
+  const before = (await get("/api/me")).stars;
+  let cottage = await get("/api/story");
+  assert.deepEqual(cottage.stories.map(s => s.unlocked), [true, false, false, false, false, false, false, false]);
+  assert.equal((await fetch(`${base}/api/story/2`)).status, 403);
+  assert.equal((await fetch(`${base}/api/story/99`)).status, 404);
+  assert.equal((await fetch(`${base}/api/words/round`)).status, 404, "no words before a story is read");
+  const s1 = await get("/api/story/1");
+  assert.equal(s1.questions.length, 3);
+  assert.equal(s1.questions[0].answer, undefined);
+
+  const say = body => post("/api/answers", { game: "story", session: "st1", label: s1.title, ...body });
+  let r = await say({ n: "1-1", chosen: 0 });
+  assert.deepEqual([r.status, r.body.ok, r.body.stars, r.body.para, r.body.quote], [201, false, 0, 0, undefined]);
+  r = await say({ n: "1-1", chosen: 1 });
+  assert.deepEqual([r.body.ok, r.body.stars, r.body.try, r.body.quote], [true, 1, 2, "The purple stripe was missing!"]);
+  r = await say({ n: "1-2", chosen: 0 });
+  assert.deepEqual([r.body.ok, r.body.stars, r.body.finished], [true, 2, null]);
+  r = await say({ n: "1-3", chosen: 0 });
+  r = await say({ n: "1-3", chosen: 1 });
+  assert.deepEqual([r.body.ok, r.body.answer], [false, 2], "after two misses the answer is shown");
+  assert.deepEqual(r.body.finished, { bonus: 3, opened: { id: 2, title: "Lulu's Lost Wand" } });
+  assert.equal(r.body.balance, before + 1 + 2 + 3);
+  assert.equal((await get("/api/me")).stars, before + 6);
+  assert.equal((await say({ n: "1-9", chosen: 0 })).status, 400);
+
+  cottage = await get("/api/story");
+  assert.deepEqual(cottage.stories.slice(0, 3).map(s => [s.unlocked, s.finished]), [[true, true], [true, false], [false, false]]);
+  assert.equal((await fetch(`${base}/api/story/2`)).status, 200);
+
+  const round = await get("/api/words/round");
+  assert.equal(round.match.words.length, 5);
+  const word = post("/api/answers", { game: "words", session: "w1", label: "Word match", mode: "match", n: "whole", chosen: "a small area of something" });
+  r = await word;
+  assert.deepEqual([r.status, r.body.ok, r.body.stars], [201, false, 0]);
+  r = await post("/api/answers", { game: "words", session: "w1", label: "Word match", mode: "match", n: "whole", chosen: "with no part missing" });
+  assert.deepEqual([r.body.ok, r.body.stars], [true, 1]);
+  r = await post("/api/answers", { game: "words", session: "w2", label: "Word match", mode: "gap", n: "whole", chosen: "whole" });
+  assert.deepEqual([r.body.ok, r.body.stars, r.body.answer], [true, 2, "whole"]);
+  r = await post("/api/answers", { game: "words", session: "w2", mode: "gap", n: "gust", chosen: "gust" });
+  assert.equal(r.status, 400, "a word from a story she hasn't read");
+});

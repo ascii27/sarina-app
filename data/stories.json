@@ -1,0 +1,917 @@
+{
+  "rounds": {
+    "matchPairs": 6,
+    "gapSentences": 4,
+    "finishBonus": 3,
+    "starTries": 2
+  },
+  "stories": [
+    {
+      "id": 1,
+      "title": "Pip and the Missing Color",
+      "picture": {
+        "sky": "day",
+        "rainbow": true,
+        "items": [
+          {
+            "draw": "bunny",
+            "x": 70
+          },
+          {
+            "draw": "flowers",
+            "x": 520
+          },
+          {
+            "draw": "flowers",
+            "x": 600
+          }
+        ]
+      },
+      "paragraphs": [
+        "Pip the bunny loved rainy days. After every shower, she hopped up Clover Hill to see the rainbow. One morning the rainbow looked strange. The purple stripe was missing!",
+        "Pip searched the meadow. She looked under leaves and behind the old well. She asked the ducks at the pond, but they had not seen it. At last she found a patch of purple violets shivering in the shade. \"We fell out of the rainbow,\" they said. \"Now we are cold and far from home.\"",
+        "\"Come with me,\" said Pip. She carried them to the top of the hill, one by one. The sun came out and warmed the little flowers. Their color rose up like a ribbon into the sky. The rainbow was whole again, and Pip hopped home with a big smile."
+      ],
+      "words": [
+        {
+          "word": "strange",
+          "meaning": "not usual; different from what you expect",
+          "gap": "A cat that barks would be very ___.",
+          "wrong": [
+            "basket",
+            "searched"
+          ]
+        },
+        {
+          "word": "searched",
+          "meaning": "looked carefully to find something",
+          "gap": "Mom ___ the whole house for her lost keys.",
+          "wrong": [
+            "tiny",
+            "picnic"
+          ]
+        },
+        {
+          "word": "patch",
+          "meaning": "a small area of something",
+          "gap": "There was a ___ of snow left under the tree.",
+          "wrong": [
+            "brave",
+            "celebrate"
+          ]
+        },
+        {
+          "word": "shivering",
+          "meaning": "shaking because you are cold",
+          "gap": "Without his coat, Sam was ___ in the cold wind.",
+          "wrong": [
+            "delicious",
+            "bridge"
+          ]
+        },
+        {
+          "word": "whole",
+          "meaning": "with no part missing",
+          "gap": "Dad ate the ___ pizza by himself!",
+          "wrong": [
+            "storm",
+            "flutter"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "Why did the rainbow look strange?",
+          "choices": [
+            "It was upside down.",
+            "The purple stripe was missing.",
+            "It was raining too hard."
+          ],
+          "answer": 1,
+          "para": 0,
+          "quote": "The purple stripe was missing!"
+        },
+        {
+          "q": "Where did Pip find the purple violets?",
+          "choices": [
+            "In the shade",
+            "At the pond",
+            "Inside the old well"
+          ],
+          "answer": 0,
+          "para": 1,
+          "quote": "At last she found a patch of purple violets shivering in the shade."
+        },
+        {
+          "q": "What made the rainbow whole again?",
+          "choices": [
+            "The ducks flew up to fix it.",
+            "The rain washed it clean.",
+            "Pip carried the violets up the hill."
+          ],
+          "answer": 2,
+          "para": 2,
+          "quote": "She carried them to the top of the hill, one by one."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Lulu's Lost Wand",
+      "picture": {
+        "sky": "evening",
+        "items": [
+          {
+            "draw": "fairy",
+            "x": 330
+          },
+          {
+            "draw": "bunny",
+            "x": 470
+          },
+          {
+            "draw": "mushroom",
+            "x": 120
+          },
+          {
+            "draw": "flowers",
+            "x": 220
+          },
+          {
+            "draw": "flowers",
+            "x": 600
+          }
+        ]
+      },
+      "paragraphs": [
+        "Lulu was a tiny fairy with wings like soap bubbles. Every evening she would flutter over the meadow and make the flowers glimmer with her wand. One windy evening, a gust blew the wand right out of her hand!",
+        "Lulu looked everywhere, but the grass was tall and the light was fading. She sat on a mushroom and began to cry. Pip the bunny hopped over. \"Why are you sad?\" she asked in a gentle voice. Lulu told her about the wand.",
+        "\"My nose is good at finding things,\" said Pip. She sniffed and sniffed. Soon she found the wand stuck in a clover bush. Lulu was so grateful that she hugged Pip's ear. Then she waved the wand, and every flower in the meadow began to sparkle."
+      ],
+      "words": [
+        {
+          "word": "flutter",
+          "meaning": "to move wings quickly and lightly",
+          "gap": "Butterflies ___ from flower to flower.",
+          "wrong": [
+            "proud",
+            "soil"
+          ]
+        },
+        {
+          "word": "glimmer",
+          "meaning": "to shine with a small, soft light",
+          "gap": "The tiny stars ___ in the night sky.",
+          "wrong": [
+            "enough",
+            "harvest"
+          ]
+        },
+        {
+          "word": "gust",
+          "meaning": "a sudden, strong puff of wind",
+          "gap": "A ___ of wind blew my hat away.",
+          "wrong": [
+            "gentle",
+            "celebrate"
+          ]
+        },
+        {
+          "word": "gentle",
+          "meaning": "soft and kind, not rough",
+          "gap": "Be ___ when you hold the baby bunny.",
+          "wrong": [
+            "storm",
+            "gathered"
+          ]
+        },
+        {
+          "word": "grateful",
+          "meaning": "feeling thankful",
+          "gap": "I felt ___ when my friend helped me.",
+          "wrong": [
+            "bridge",
+            "sprout"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "What did Lulu use her wand for?",
+          "choices": [
+            "To make the flowers glimmer",
+            "To make it rain",
+            "To grow tall grass"
+          ],
+          "answer": 0,
+          "para": 0,
+          "quote": "Every evening she would flutter over the meadow and make the flowers glimmer with her wand."
+        },
+        {
+          "q": "How did Lulu lose her wand?",
+          "choices": [
+            "She dropped it in the pond.",
+            "A gust of wind blew it away.",
+            "Pip took it to play."
+          ],
+          "answer": 1,
+          "para": 0,
+          "quote": "One windy evening, a gust blew the wand right out of her hand!"
+        },
+        {
+          "q": "How did Pip find the wand?",
+          "choices": [
+            "She asked the ducks.",
+            "She climbed a tree.",
+            "She sniffed with her nose."
+          ],
+          "answer": 2,
+          "para": 2,
+          "quote": "She sniffed and sniffed."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Tibby's Workshop",
+      "picture": {
+        "sky": "day",
+        "items": [
+          {
+            "draw": "tree",
+            "x": 90
+          },
+          {
+            "draw": "elf",
+            "x": 250
+          },
+          {
+            "draw": "cart",
+            "x": 390
+          },
+          {
+            "draw": "unicorn",
+            "x": 470
+          }
+        ]
+      },
+      "paragraphs": [
+        "Tibby the elf lived in a workshop inside a hollow oak tree. Her shelves were full of hammers, string and tiny jars of nails. Tibby could fix almost anything.",
+        "One morning, a unicorn named Sparkle came to the door. She was pulling a little cart full of apples. One wheel was so wobbly that apples kept falling out. \"Can you help me?\" Sparkle asked.",
+        "Tibby looked closely at the wheel. \"This will take time,\" she said. She did not rush. She took the wheel off, cleaned it, and tightened every bolt with her smallest tool. Sparkle waited and was very patient.",
+        "At last the wheel spun round and round without a wobble. Sparkle was so happy that she gave Tibby the shiniest apple in the cart. Tibby felt proud of her work all day."
+      ],
+      "words": [
+        {
+          "word": "workshop",
+          "meaning": "a room where people make or fix things",
+          "gap": "Grandpa builds birdhouses in his ___.",
+          "wrong": [
+            "nervous",
+            "whisper"
+          ]
+        },
+        {
+          "word": "wobbly",
+          "meaning": "shaking from side to side, not steady",
+          "gap": "The table is ___ because one leg is short.",
+          "wrong": [
+            "picnic",
+            "gathered"
+          ]
+        },
+        {
+          "word": "tool",
+          "meaning": "a thing you hold to help you do a job, like a hammer",
+          "gap": "A hammer is a ___ for hitting nails.",
+          "wrong": [
+            "thirsty",
+            "cheered"
+          ]
+        },
+        {
+          "word": "patient",
+          "meaning": "able to wait calmly without getting upset",
+          "gap": "Please be ___ and wait for your turn.",
+          "wrong": [
+            "streak",
+            "basket"
+          ]
+        },
+        {
+          "word": "proud",
+          "meaning": "happy about something good you did",
+          "gap": "Mia was ___ of the picture she painted.",
+          "wrong": [
+            "soil",
+            "flutter"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "Where did Tibby live?",
+          "choices": [
+            "In a hollow oak tree",
+            "In a cottage by the pond",
+            "On top of Clover Hill"
+          ],
+          "answer": 0,
+          "para": 0,
+          "quote": "Tibby the elf lived in a workshop inside a hollow oak tree."
+        },
+        {
+          "q": "What was wrong with Sparkle's cart?",
+          "choices": [
+            "It had no apples.",
+            "It was painted the wrong color.",
+            "One wheel was wobbly."
+          ],
+          "answer": 2,
+          "para": 1,
+          "quote": "One wheel was so wobbly that apples kept falling out."
+        },
+        {
+          "q": "What did Sparkle give Tibby?",
+          "choices": [
+            "A new hammer",
+            "The shiniest apple",
+            "A ride in the cart"
+          ],
+          "answer": 1,
+          "para": 3,
+          "quote": "Sparkle was so happy that she gave Tibby the shiniest apple in the cart."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Sparkle and the Stepping Stones",
+      "picture": {
+        "sky": "day",
+        "stream": true,
+        "items": [
+          {
+            "draw": "unicorn",
+            "x": 40
+          },
+          {
+            "draw": "fairy",
+            "x": 370
+          },
+          {
+            "draw": "elf",
+            "x": 500
+          }
+        ]
+      },
+      "paragraphs": [
+        "Sparkle the unicorn wanted to visit her friends on the other side of Willow Stream. The only way across was a row of flat stepping stones. The water rushed and splashed between them. Sparkle felt nervous. What if she slipped?",
+        "Her friends saw her waiting on the bank. Tibby the elf called out, \"Look at one stone at a time!\" Lulu the fairy flew down and glowed beside the first stone so Sparkle could see it clearly.",
+        "Sparkle took a deep breath. She put one hoof on the first stone and kept her legs steady. Then she stepped to the next one, and the next. She did not look at the rushing water. She only looked at Lulu's light.",
+        "Soon she was on the other side! Her friends cheered and clapped. \"You were so brave!\" said Tibby. Sparkle smiled. Crossing the stream was not so scary after all."
+      ],
+      "words": [
+        {
+          "word": "stream",
+          "meaning": "a small river",
+          "gap": "Little fish swim in the cool ___.",
+          "wrong": [
+            "brave",
+            "searched"
+          ]
+        },
+        {
+          "word": "nervous",
+          "meaning": "a little scared or worried",
+          "gap": "Ben felt ___ before his first piano show.",
+          "wrong": [
+            "tool",
+            "harvest"
+          ]
+        },
+        {
+          "word": "steady",
+          "meaning": "firm and not shaking or slipping",
+          "gap": "Hold the ladder ___ so it does not fall.",
+          "wrong": [
+            "picnic",
+            "wish"
+          ]
+        },
+        {
+          "word": "cheered",
+          "meaning": "shouted happily to show you are glad",
+          "gap": "The crowd ___ when our team scored a goal.",
+          "wrong": [
+            "tiny",
+            "patch"
+          ]
+        },
+        {
+          "word": "brave",
+          "meaning": "ready to do something even when you feel scared",
+          "gap": "The ___ girl climbed down to save the kitten.",
+          "wrong": [
+            "share",
+            "glimmer"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "Why did Sparkle feel nervous?",
+          "choices": [
+            "She was afraid she might slip.",
+            "She was lost in the forest.",
+            "She was late for dinner."
+          ],
+          "answer": 0,
+          "para": 0,
+          "quote": "What if she slipped?"
+        },
+        {
+          "q": "How did Lulu help Sparkle?",
+          "choices": [
+            "She carried Sparkle across.",
+            "She glowed beside the first stone.",
+            "She built a bridge."
+          ],
+          "answer": 1,
+          "para": 1,
+          "quote": "Lulu the fairy flew down and glowed beside the first stone so Sparkle could see it clearly."
+        },
+        {
+          "q": "What did Sparkle look at while she crossed?",
+          "choices": [
+            "The rushing water",
+            "Her own hooves",
+            "Lulu's light"
+          ],
+          "answer": 2,
+          "para": 2,
+          "quote": "She only looked at Lulu's light."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "The Rainbow Picnic",
+      "picture": {
+        "sky": "day",
+        "rainbow": true,
+        "items": [
+          {
+            "draw": "bunny",
+            "x": 150
+          },
+          {
+            "draw": "blanket",
+            "x": 260
+          },
+          {
+            "draw": "bunny",
+            "x": 470
+          },
+          {
+            "draw": "bunny",
+            "x": 540
+          }
+        ]
+      },
+      "paragraphs": [
+        "The bunnies of Clover Hill planned a rainbow picnic. Each bunny would bring food of one color. Pip brought red strawberries. Her brother Bop brought orange carrots. Their cousin Dot brought yellow lemon cakes.",
+        "They spread a big blanket under the rainbow and opened every basket. Then Bop counted the friends. Lulu, Tibby and Sparkle had come too! \"Oh no,\" said Bop. \"There is not enough for everyone.\"",
+        "Pip had an idea. \"Let's share,\" she said. \"We can cut each cake into small pieces and give everyone a little of each color.\" So they did. Tibby added green grapes from her pocket, and Lulu brought blue berries.",
+        "Soon every plate looked like a tiny rainbow. Everyone agreed it was the most delicious picnic ever. And there was even one strawberry left over for the birds."
+      ],
+      "words": [
+        {
+          "word": "picnic",
+          "meaning": "a meal you eat outside, often on a blanket",
+          "gap": "We ate sandwiches at a ___ in the park.",
+          "wrong": [
+            "shivering",
+            "steady"
+          ]
+        },
+        {
+          "word": "basket",
+          "meaning": "a box made of woven straw, with a handle",
+          "gap": "Put the apples in the ___.",
+          "wrong": [
+            "nervous",
+            "celebrate"
+          ]
+        },
+        {
+          "word": "enough",
+          "meaning": "as much as you need",
+          "gap": "Do we have ___ chairs for everyone?",
+          "wrong": [
+            "gust",
+            "flutter"
+          ]
+        },
+        {
+          "word": "share",
+          "meaning": "to give part of what you have to others",
+          "gap": "I will ___ my crayons with you.",
+          "wrong": [
+            "patch",
+            "strange"
+          ]
+        },
+        {
+          "word": "delicious",
+          "meaning": "tasting very, very good",
+          "gap": "Grandma's apple pie is ___!",
+          "wrong": [
+            "searched",
+            "bridge"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "What did Pip bring to the picnic?",
+          "choices": [
+            "Orange carrots",
+            "Red strawberries",
+            "Yellow lemon cakes"
+          ],
+          "answer": 1,
+          "para": 0,
+          "quote": "Pip brought red strawberries."
+        },
+        {
+          "q": "What was the problem at the picnic?",
+          "choices": [
+            "It started to rain.",
+            "The basket was lost.",
+            "There was not enough food for everyone."
+          ],
+          "answer": 2,
+          "para": 1,
+          "quote": "\"There is not enough for everyone.\""
+        },
+        {
+          "q": "How did they fix the problem?",
+          "choices": [
+            "They shared small pieces with everyone.",
+            "They went home to get more food.",
+            "They asked the birds for help."
+          ],
+          "answer": 0,
+          "para": 2,
+          "quote": "\"We can cut each cake into small pieces and give everyone a little of each color.\""
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "The Night of Falling Stars",
+      "picture": {
+        "sky": "night",
+        "items": [
+          {
+            "draw": "moon",
+            "x": 560
+          },
+          {
+            "draw": "stars",
+            "x": 0
+          },
+          {
+            "draw": "fairy",
+            "x": 250
+          },
+          {
+            "draw": "elf",
+            "x": 340
+          }
+        ]
+      },
+      "paragraphs": [
+        "Lulu the fairy and Tibby the elf stayed up late to watch the falling stars. They climbed to the top of Clover Hill and spread out a cozy blanket. The night was dark and quiet. Far away, an owl hooted.",
+        "\"I can't see any falling stars,\" Tibby said. \"Maybe they are not coming.\" Lulu made her wings glow softly so they could see each other. \"We just have to wait,\" she said.",
+        "Then a bright streak flashed across the sky. Another one followed, and then three more! \"Make a wish,\" Lulu said in a whisper, so she would not scare the stars away. Tibby closed her eyes and wished very hard.",
+        "\"What did you wish for?\" asked Lulu. Tibby smiled. \"I wished that we could do this again next year.\" Lulu laughed, and her wings glowed bright pink. That was her wish too."
+      ],
+      "words": [
+        {
+          "word": "cozy",
+          "meaning": "warm, soft and comfy",
+          "gap": "I feel ___ in my warm bed.",
+          "wrong": [
+            "storm",
+            "gathered"
+          ]
+        },
+        {
+          "word": "glow",
+          "meaning": "to give off a soft, steady light",
+          "gap": "Fireflies ___ in the dark.",
+          "wrong": [
+            "patch",
+            "delicious"
+          ]
+        },
+        {
+          "word": "streak",
+          "meaning": "a long, thin line of light or color",
+          "gap": "A ___ of lightning lit up the sky.",
+          "wrong": [
+            "proud",
+            "celebrate"
+          ]
+        },
+        {
+          "word": "wish",
+          "meaning": "something you hope will happen",
+          "gap": "Close your eyes and make a ___.",
+          "wrong": [
+            "thirsty",
+            "cheered"
+          ]
+        },
+        {
+          "word": "whisper",
+          "meaning": "a very quiet, soft voice",
+          "gap": "Please speak in a ___ in the library.",
+          "wrong": [
+            "wobbly",
+            "basket"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "Where did Lulu and Tibby watch the stars?",
+          "choices": [
+            "On top of Clover Hill",
+            "Inside the workshop",
+            "Down by Willow Stream"
+          ],
+          "answer": 0,
+          "para": 0,
+          "quote": "They climbed to the top of Clover Hill and spread out a cozy blanket."
+        },
+        {
+          "q": "Why did Lulu speak in a whisper?",
+          "choices": [
+            "She had a sore throat.",
+            "She did not want to scare the stars away.",
+            "Tibby was asleep."
+          ],
+          "answer": 1,
+          "para": 2,
+          "quote": "\"Make a wish,\" Lulu said in a whisper, so she would not scare the stars away."
+        },
+        {
+          "q": "What did Tibby wish for?",
+          "choices": [
+            "A new hammer",
+            "To fly like Lulu",
+            "To watch the stars again next year"
+          ],
+          "answer": 2,
+          "para": 3,
+          "quote": "\"I wished that we could do this again next year.\""
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Pip's Carrot Garden",
+      "picture": {
+        "sky": "day",
+        "items": [
+          {
+            "draw": "bunny",
+            "x": 90
+          },
+          {
+            "draw": "sprout",
+            "x": 260
+          },
+          {
+            "draw": "sprout",
+            "x": 340
+          },
+          {
+            "draw": "sprout",
+            "x": 420
+          },
+          {
+            "draw": "carrot",
+            "x": 520
+          }
+        ]
+      },
+      "paragraphs": [
+        "In the spring, Pip the bunny decided to grow her own carrots. She dug little holes in the soil and dropped a tiny seed into each one. Then she covered them up and patted the dirt flat.",
+        "Every morning, Pip ran to look at her garden. Nothing was there but brown dirt. \"Are they ever going to grow?\" she sighed. Grandma Bunny smiled. \"Seeds need water, sunshine and time,\" she said.",
+        "So Pip gave the garden a drink each day so it would not get thirsty. She pulled out weeds. She sang to the seeds, just in case. After two weeks, she saw a little green sprout poking out of the ground. Then another, and another!",
+        "By summer, the leaves were tall and bushy. Pip pulled up the first carrot. It was long and bright orange. At harvest time she had a whole wheelbarrow of carrots, and she shared them with all her friends."
+      ],
+      "words": [
+        {
+          "word": "soil",
+          "meaning": "the dirt that plants grow in",
+          "gap": "Plant the seed in the ___.",
+          "wrong": [
+            "brave",
+            "share"
+          ]
+        },
+        {
+          "word": "tiny",
+          "meaning": "very, very small",
+          "gap": "An ant is a ___ bug.",
+          "wrong": [
+            "celebrate",
+            "searched"
+          ]
+        },
+        {
+          "word": "thirsty",
+          "meaning": "needing a drink of water",
+          "gap": "After running, I was ___ and drank some water.",
+          "wrong": [
+            "bridge",
+            "workshop"
+          ]
+        },
+        {
+          "word": "sprout",
+          "meaning": "a new little plant just starting to grow",
+          "gap": "A green ___ came up from the seed.",
+          "wrong": [
+            "cozy",
+            "cheered"
+          ]
+        },
+        {
+          "word": "harvest",
+          "meaning": "the time when food from a garden is picked",
+          "gap": "Farmers pick their corn at ___ time.",
+          "wrong": [
+            "nervous",
+            "flutter"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "What did Pip want to grow?",
+          "choices": [
+            "Carrots",
+            "Strawberries",
+            "Flowers"
+          ],
+          "answer": 0,
+          "para": 0,
+          "quote": "In the spring, Pip the bunny decided to grow her own carrots."
+        },
+        {
+          "q": "What did Grandma Bunny say seeds need?",
+          "choices": [
+            "Songs, games and friends",
+            "Water, sunshine and time",
+            "Weeds and rocks"
+          ],
+          "answer": 1,
+          "para": 1,
+          "quote": "\"Seeds need water, sunshine and time,\" she said."
+        },
+        {
+          "q": "What did Pip see after two weeks?",
+          "choices": [
+            "A big orange carrot",
+            "A wheelbarrow",
+            "A little green sprout"
+          ],
+          "answer": 2,
+          "para": 2,
+          "quote": "After two weeks, she saw a little green sprout poking out of the ground."
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "The Rainbow Bridge",
+      "picture": {
+        "sky": "day",
+        "stream": true,
+        "bridge": true,
+        "items": [
+          {
+            "draw": "bunny",
+            "x": 30
+          },
+          {
+            "draw": "elf",
+            "x": 110
+          },
+          {
+            "draw": "fairy",
+            "x": 390
+          },
+          {
+            "draw": "unicorn",
+            "x": 480
+          }
+        ]
+      },
+      "paragraphs": [
+        "One day a big storm washed away the old wooden bridge over Willow Stream. Now Sparkle could not visit Pip, and Pip could not visit Sparkle. Everyone felt sad.",
+        "Tibby the elf had a plan. \"We can build a new bridge together,\" she said. \"But we will each need to help.\" Sparkle carried long logs on her strong back. Pip and the bunnies gathered smooth stones for the ends. Tibby hammered every board carefully, so nothing would wobble.",
+        "When the bridge was finished, it was plain brown. \"It needs something,\" said Lulu the fairy. She flew over it and waved her wand. Red, orange, yellow, green, blue and purple spread across the boards. It was a rainbow bridge!",
+        "That evening, all the friends had a party on the bridge to celebrate. They danced, ate carrots and lemon cakes, and watched the stream sparkle below. No storm could keep them apart now."
+      ],
+      "words": [
+        {
+          "word": "storm",
+          "meaning": "very bad weather with strong wind and rain",
+          "gap": "We stayed inside during the ___.",
+          "wrong": [
+            "gentle",
+            "wobbly"
+          ]
+        },
+        {
+          "word": "bridge",
+          "meaning": "something built over water so you can cross it",
+          "gap": "We walked over the ___ to cross the river.",
+          "wrong": [
+            "steady",
+            "whisper"
+          ]
+        },
+        {
+          "word": "gathered",
+          "meaning": "picked things up and brought them together",
+          "gap": "We ___ shells on the beach.",
+          "wrong": [
+            "proud",
+            "tiny"
+          ]
+        },
+        {
+          "word": "carefully",
+          "meaning": "slowly, paying close attention",
+          "gap": "Carry the eggs ___ so they do not break.",
+          "wrong": [
+            "basket",
+            "streak"
+          ]
+        },
+        {
+          "word": "celebrate",
+          "meaning": "to have fun together because something good happened",
+          "gap": "Let's ___ your birthday with a party!",
+          "wrong": [
+            "patch",
+            "soil"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "q": "What happened to the old bridge?",
+          "choices": [
+            "A storm washed it away.",
+            "Sparkle broke it.",
+            "It turned into a rainbow."
+          ],
+          "answer": 0,
+          "para": 0,
+          "quote": "One day a big storm washed away the old wooden bridge over Willow Stream."
+        },
+        {
+          "q": "What did Sparkle do to help?",
+          "choices": [
+            "She gathered stones.",
+            "She carried long logs.",
+            "She hammered the boards."
+          ],
+          "answer": 1,
+          "para": 1,
+          "quote": "Sparkle carried long logs on her strong back."
+        },
+        {
+          "q": "How did the bridge become a rainbow bridge?",
+          "choices": [
+            "The bunnies painted it.",
+            "The rain made it colorful.",
+            "Lulu waved her wand over it."
+          ],
+          "answer": 2,
+          "para": 2,
+          "quote": "She flew over it and waved her wand."
+        }
+      ]
+    }
+  ]
+}

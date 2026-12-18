@@ -10,7 +10,7 @@ The look and feel for the Sarina App. Every new screen should follow this guide.
 | Path | What it is |
 |---|---|
 | `tokens.css` | Colors, fonts, sizes and shapes as CSS variables. Use these instead of typing values by hand. |
-| `characters/` | The unicorn, Eva the robot, the bunny and the star as SVG files. Reuse them; don't redraw them. |
+| `characters/` | The unicorn, Eva the robot, the bunny, the fairy, the elf and the star as SVG files. Reuse them; don't redraw them. |
 | `pictures/` | Smaller drawings in the same style: base-ten blocks and the Math Meadow trick badge. |
 | `previews/` | A picture of each designed screen. Look here first to see what a screen should look like. |
 | `screens/` | The source of each designed screen, exported from the design canvas. Reference only (see below). |
@@ -41,7 +41,8 @@ Each place has its own background color so she always knows where she is.
 | Math Meadow: lesson ("See it") | `screens/MakingTens.dc.html` | `--bg-math-lesson` lilac | `previews/making-tens.png`, `previews/trick-lesson.png` |
 | Math Meadow: "Try it with hints" | (built from the drill screen) | `--bg-math-lesson` lilac | `previews/try-it.png` |
 | Math Meadow: drill ("Speedy tricks", warm-up) | `screens/FactSprint.dc.html` | `--bg-math-drill` mint | `previews/speedy-facts.png` |
-| Story Cottage (English) | `screens/StoryTime.dc.html` | `--bg-story` pale blue | `previews/story-time.png` |
+| Story Cottage: Story time | `screens/StoryTime.dc.html` | `--bg-story` pale blue | `previews/story-time.png` (design), `previews/story-time-built.png`, `previews/story-shelf.png` |
+| Story Cottage: Word match and Fill the gap | (built from the Story time and kanji screens) | `--bg-story` pale blue | `previews/word-match.png`, `previews/fill-the-gap.png` |
 | Kanji Garden: kanji quiz | `screens/Kanji.dc.html` | `--bg-kanji` pale pink | `previews/kanji.png` |
 | Unicorn Stable (rewards) | `screens/Stable.dc.html` | `--bg-stable` lilac | `previews/star-shop.png` |
 
@@ -81,7 +82,9 @@ Each place has its own background color so she always knows where she is.
 |---|---|---|
 | Unicorn | `characters/unicorn.svg` | Sarina's own. Lives on Home and in the Stable. Wears what she buys with stars. |
 | Eva | `characters/eva.svg` | The helper robot. Gives hints and kind feedback. On every learning screen. |
-| Bunny | `characters/bunny.svg` | A friend in the world and in stories. |
+| Bunny | `characters/bunny.svg` | A friend in the world and in stories (Pip). |
+| Fairy | `characters/fairy.svg` | Lulu, a tiny fairy with a star wand, in the stories. |
+| Elf | `characters/elf.svg` | Tibby, an elf who fixes things, in the stories. |
 | Star | `characters/star.svg` | The reward. Shown next to every star count. |
 
 All drawings use the same style: flat fills, a thick ink outline, round shapes, dot eyes and pink cheeks. New drawings should match. No emoji and no photos.
@@ -112,8 +115,11 @@ Short, soft and cute, like a music box: sine and triangle tones on the notes of 
 - **Badges:** a trick's badge (`pictures/badge.svg`) is earned with 8 of 10 right and fast in one speedy round. Until then its spot is a dashed circle.
 - **Daily warm-up:** six problems mixed from the tricks she has learned, offered by Eva on Home until it is done for the day. Problems she was slow on or missed come back more often.
 - **Kanji:** the sentence quiz from her school tests. The sentence is written top to bottom in the main card, with furigana and one blank: a highlighted box with its reading beside it (at level 5, the underlined reading, and she picks kanji plus okurigana). Four large choice tiles sit on the right, with Eva below them and the garden strip at the bottom. A miss turns the tile `--wrong` with "Not quite", and Eva gives the hint: the reading and a part of the kanji to look for. A second miss shows the answer ("This one") and moves on. A flower blooms for a kanji answered right on the first try 3 times in a row, and stays once it has bloomed. Empty spots are dashed circles. Kanji tracing was dropped (Dec 18, 2026).
-- **Stories:** a short story with a picture on top, one question at a time on the right, and the spelling words highlighted in the text.
+- **Stories:** a short story (120 to 200 words) with a picture on top, one question at a time on the right with 3 choices, and up to 5 story words highlighted in the text. The text scrolls inside the card; the story words are also listed as chips under the last paragraph. Tapping a word makes Eva say what it means. A right answer turns the tile `--correct` with "Yes!", and Eva quotes the sentence that shows it, which is marked `--correct` in the text. A miss turns the tile `--wrong` with "Not quite", and the paragraph to re-read gets a dashed outline on `--tint-lilac`. A second miss shows the answer ("This one") and its sentence. Stars: 2 on the first try, 1 on the second, and 3 more for finishing the story. The shelf lists the 8 stories; a locked story is a `--locked` tile that says which story to finish first.
+- **Story pictures:** drawn by `public/js/story-pictures.js` from each story's `picture` in `data/stories.json`: a day, evening (`--tint-purple`) or night (`--primary`) sky, the hill, maybe a rainbow, a stream with stepping stones or the rainbow bridge, and the characters and small things (flowers, mushroom, tree, cart, blanket, sprout, carrot, moon, stars) in the character style.
+- **Word match** (`previews/word-match.png`): words on the left (`--highlight` tiles), their meanings shuffled on the right. Tap a word and then a meaning (or the other way round); the picked tile gets a dashed outline on `--tint-purple`. A right pair turns `--correct` and the meaning moves next to its word. A wrong pair turns `--wrong`, the word says "Not quite", and the two tiles wiggle apart, then go back. Up to 6 words, all from stories she has finished; words she missed come first.
+- **Fill the gap** (`previews/fill-the-gap.png`): after the match, up to 4 sentences with a missing word, big in the main card, with a dashed `--highlight` box for the gap, and 3 word tiles on the right. Same feedback as story questions. Before she has finished a story, Word match shows Eva sending her to Story time.
 
 ## Placeholders in the design
 
-These are sample values, not decisions: the star counts, the shop items and prices, the "Rainbow Falls" milestone at 200 stars, and the story. The six-question warm-up is now built that way (ASC-175). The unicorn has no name yet. `previews/kanji.png`, `previews/trick-lesson.png` and `previews/try-it.png` are screenshots of the built app, not canvas exports.
+These are sample values, not decisions: the star counts, the shop items and prices, the "Rainbow Falls" milestone at 200 stars, and the story in the design. The six-question warm-up is now built that way (ASC-175). The unicorn has no name yet. `previews/kanji.png`, `previews/trick-lesson.png`, `previews/try-it.png`, `previews/story-time-built.png`, `previews/story-shelf.png`, `previews/word-match.png` and `previews/fill-the-gap.png` are screenshots of the built app, not canvas exports. Word match and Fill the gap were designed in code (ASC-177), not on the canvas yet.
