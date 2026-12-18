@@ -92,6 +92,16 @@ All drawings use the same style: flat fills, a thick ink outline, round shapes, 
 - When an answer is wrong, she never says "wrong". She points to the next step: "Not quite. Try again, or ask Eva for the trick."
 - Hints teach the strategy, not the answer: "8 needs 2 to make 10. Take 2 from the 5, and 3 is left. So it is 10 + 3."
 
+## Sounds
+
+Short, soft and cute, like a music box: sine and triangle tones on the notes of a C major pentatonic scale, made in the browser with Web Audio (`public/js/sound.js`, no sound files). Nothing is loud, buzzy or longer than about a second.
+
+- **Taps:** every button and link makes a soft "pop". Each number key plays its own note, and lesson Next and Back turn a page.
+- **Right:** a rising three-note chime, then a twinkle when stars are earned, a sparkly run up the scale when a flower blooms, and a little fanfare for a badge. A right step box in "try it" is a small "ding".
+- **Not quite:** a gentle falling "boop-boop", never a buzzer (like Eva, the sounds never say "wrong"). When the answer is shown, two calm notes.
+- **Round done:** a short happy tune on the results screen.
+- **Sound on/off:** a pill button next to the stars on Home, kept on the device. On the iPad, the ring/silent switch also silences it.
+
 ## Learning patterns
 
 - **Teach a trick in three stages:** see it (Eva's lesson, 3 to 5 steps with pictures), try it with hints (8 problems written as steps, with a box to fill for each number), then speedy tricks (10 problems with the number pad, no steps; "Show trick" brings the steps back and counts as a hint).

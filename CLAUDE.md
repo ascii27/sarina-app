@@ -19,6 +19,7 @@ A learning app made for Sarina, a 3rd grader: math, kanji and English, with dril
   - `js/places.js`: the four places and their games. `js/home.js` and `js/place.js` draw the screens.
   - `js/kanji.js`: the kanji quiz: level menu with the garden, a round, and the results.
   - `js/math.js`: Math Meadow: the trick list, a trick's page, the lesson ("See it"), and rounds with the number pad ("Try it", "Speedy tricks", the warm-up). `js/math-pictures.js` draws the lesson pictures (ten-frames, base-ten blocks, groups, number cards).
+  - `js/sound.js`: the sound effects (Web Audio tones, no sound files) and the on/off switch on Home. Every button and link gets the tap sound from one listener; a button can pick another sound with `data-sound="<name>"` or none with `data-sound="none"`. See Sounds in `design/README.md`.
 - `/kanji.html` (the old quiz page) redirects to `#/kanji/quiz`.
 - `public/img/`: copies of `design/characters/*.svg`, plus the app icon (`icon.svg`, rendered to PNGs with `rsvg-convert`). `public/css/tokens.css` is a copy of `design/tokens.css`: change both together.
 - `public/manifest.webmanifest`: lets her add the app to the iPad's Home Screen.

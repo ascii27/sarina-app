@@ -30,6 +30,8 @@ export const ICONS = {
   home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11l9-7 9 7v9H3zM9 20v-6h6v6"/></svg>`,
   book: `<svg viewBox="0 0 24 24" fill="none" stroke="#35255A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6c-2-1.6-5-2-8-1.5v13c3-.5 6-.1 8 1.5 2-1.6 5-2 8-1.5v-13C17 4 14 4.4 12 6zM12 6v13"/></svg>`,
   stable: `<svg viewBox="0 0 24 24" fill="none" stroke="#35255A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11l9-7 9 7v9H3zM9 20v-6h6v6"/></svg>`,
+  soundOn: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>`,
+  soundOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4zM17 9.5l5 5M22 9.5l-5 5"/></svg>`,
   go: `<svg viewBox="0 0 24 24" fill="none" stroke="#35255A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M10 8l4 4-4 4"/></svg>`,
 };
 

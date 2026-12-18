@@ -2,6 +2,7 @@
 // (#/home, #/math, ...), so a reload keeps her place and the iPad's back gesture works.
 import { getMe, getContent } from "./api.js";
 import { h } from "./ui.js";
+import { wireTaps } from "./sound.js";
 import { renderHome } from "./home.js";
 import { renderPlace } from "./place.js";
 import { placeById } from "./places.js";
@@ -19,6 +20,7 @@ function fit() {
 }
 addEventListener("resize", fit);
 fit();
+wireTaps();
 
 let eva = null;
 const fallbackMe = { stars: 0, owned: [], outfit: [], unicornName: null };
