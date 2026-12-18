@@ -1,0 +1,79 @@
+/* Sarina App design tokens. Source of truth for colors, type and shape.
+   See design/README.md for how to use them. */
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&family=Zen+Maru+Gothic:wght@500;700&display=swap");
+
+:root {
+  /* Ink and surfaces */
+  --ink: #35255A;            /* all text, all outlines */
+  --ink-soft: #4A3A78;       /* secondary text on light surfaces */
+  --card: #FFFDF8;           /* cards, tiles, secondary buttons */
+  --primary: #4B2F8F;        /* the one main action on a screen */
+  --on-primary: #FFFFFF;
+
+  /* Room backgrounds: one per place */
+  --bg-home: #DFF1FF;        /* sky */
+  --bg-math-lesson: #F4ECFF; /* lilac */
+  --bg-math-drill: #E4F6E6;  /* mint */
+  --bg-story: #E3F1FD;       /* pale blue */
+  --bg-kanji: #FDEBF2;       /* pale pink */
+  --bg-stable: #F4ECFF;      /* lilac */
+
+  /* Scene */
+  --hill: #9ED9A6;
+  --hill-light: #BFE8C2;
+  --cloud: #FFFFFF;
+
+  /* Rainbow, outside to inside */
+  --rainbow-red: #F2766B;
+  --rainbow-orange: #F7A65A;
+  --rainbow-yellow: #F9D65C;
+  --rainbow-green: #7ED49A;
+  --rainbow-blue: #6DB7F2;
+  --rainbow-purple: #9B86E8;
+
+  /* Accents */
+  --star: #FFCF4A;
+  --pink: #F08BB4;
+  --blush: #F8B6CF;
+  --highlight: #FFF3C9;      /* tip boxes, answer box, spelling words */
+  --tint-lilac: #EFE7FB;
+  --tint-blue: #A9D6F8;
+  --tint-purple: #C9BCF5;
+  --ghost: #8B7BB8;          /* dashed "empty slot" outlines */
+
+  /* Feedback: always paired with words, never color alone */
+  --correct: #BDEBC8;
+  --wrong: #FBD3D0;
+  --locked: #F1EEF6;
+
+  /* Eva the robot */
+  --robot: #EAF4FF;
+  --robot-eye: #8BE4FF;
+
+  /* Type */
+  --font-display: "Baloo 2", sans-serif;       /* headings, numbers, buttons: 700-800 */
+  --font-body: "Nunito", sans-serif;           /* everything else: 700-800, 600 for story text */
+  --font-ja: "Zen Maru Gothic", sans-serif;    /* all Japanese: 500-700 */
+  --text-hero: 120px;        /* the sum in a drill */
+  --text-equation: 92px;
+  --text-title: 34px;        /* screen title */
+  --text-heading: 26px;      /* card heading */
+  --text-story: 24px;        /* reading text, line-height 1.6 */
+  --text-body: 18px;         /* line-height 1.35 */
+  --text-label: 15px;        /* smallest size allowed */
+
+  /* Shape */
+  --outline: 3px solid var(--ink);
+  --outline-small: 2.5px solid var(--ink);
+  --radius-card: 30px;
+  --radius-tile: 24px;
+  --radius-pill: 30px;
+  --radius-chip: 14px;
+  --gap: 24px;               /* between cards */
+  --pad-screen: 28px 32px;
+  --touch-min: 64px;         /* smallest tappable height */
+
+  /* Frame: iPad, landscape */
+  --frame-w: 1180px;
+  --frame-h: 820px;
+}

@@ -1,0 +1,103 @@
+# Sarina App design styles
+
+The look and feel for the Sarina App. Every new screen should follow this guide. It comes from the first design pass on Dec 18, 2026.
+
+- Design canvas (editable, each screen plays): https://claude.ai/artifact/RMQSoV7hWrWvbhxpUve2BE
+- Goals and idea backlog: the Notion page linked in `CLAUDE.md`
+
+## What is in this folder
+
+| Path | What it is |
+|---|---|
+| `tokens.css` | Colors, fonts, sizes and shapes as CSS variables. Use these instead of typing values by hand. |
+| `characters/` | The unicorn, Eva the robot, the bunny and the star as SVG files. Reuse them; don't redraw them. |
+| `previews/` | A picture of each designed screen. Look here first to see what a screen should look like. |
+| `screens/` | The source of each designed screen, exported from the design canvas. Reference only (see below). |
+
+The `screens/*.dc.html` files are design canvas components. They need the canvas's own runtime, so they do not open in a browser from this repo and are not app code. Read them for exact markup, sizes and copy, then build the real screen in the app's own code.
+
+## The idea
+
+The app is a **unicorn world**. Sarina opens it and meets her unicorn under a rainbow. Each subject is a place she visits, and learning earns stars that she spends on her unicorn.
+
+- Learning is the main thing. The unicorn, the bunny and the stars are the reward layer around it.
+- She likes unicorns, rainbows and bunnies. Use those, not generic kids' clip art.
+- Eva, a small friendly robot, is her helper on every learning screen.
+
+## Device and language
+
+- **iPad, landscape.** Design at 1180 x 820.
+- Touch only. Nothing may depend on hover or a keyboard.
+- **Buttons and instructions are in English.** Kanji practice content is Japanese, with furigana or readings shown for kanji.
+
+## Places and their colors
+
+Each place has its own background color so she always knows where she is.
+
+| Place | Screen | Background | Preview |
+|---|---|---|---|
+| Home (unicorn world) | `screens/Main.dc.html` | `--bg-home` sky | `previews/home.png` |
+| Math Meadow: lesson | `screens/MakingTens.dc.html` | `--bg-math-lesson` lilac | `previews/making-tens.png` |
+| Math Meadow: drill | `screens/FactSprint.dc.html` | `--bg-math-drill` mint | `previews/speedy-facts.png` |
+| Story Cottage (English) | `screens/StoryTime.dc.html` | `--bg-story` pale blue | `previews/story-time.png` |
+| Kanji Garden | `screens/Kanji.dc.html` | `--bg-kanji` pale pink | `previews/kanji.png` |
+| Unicorn Stable (rewards) | `screens/Stable.dc.html` | `--bg-stable` lilac | `previews/star-shop.png` |
+
+## Color
+
+- **One ink color, `--ink`, for all text and all outlines.** No grey text, no see-through text.
+- Cards and tiles are `--card` (warm white) on the place's background color.
+- `--primary` (deep purple, white label) is for the **one** main action on a screen. Every other button is `--card` with an ink outline.
+- `--highlight` (soft yellow) marks the thing to look at: a tip box, the answer box, a spelling word.
+- The rainbow colors are for pictures and progress, not for text.
+- Right and wrong use `--correct` and `--wrong` fills, **always with words too** ("Yes!", "Not quite"). Never color alone.
+- No gradients and no drop shadows. Depth comes from the outline.
+
+## Type
+
+- **Baloo 2** (`--font-display`), weight 700 to 800: headings, numbers, buttons.
+- **Nunito** (`--font-body`), weight 700 to 800: everything else. Story text is weight 600 at 24px with 1.6 line height.
+- **Zen Maru Gothic** (`--font-ja`): all Japanese.
+- Nothing smaller than 15px. Sums in a drill are huge (`--text-hero`, 120px).
+- Sentence case everywhere. Short sentences a 3rd grader can read on her own.
+
+## Shape and layout
+
+- Everything is rounded and outlined: `3px solid` ink, 30px corners on cards, 24px on tiles, full pills for buttons.
+- Speech bubbles have one small corner (6px) pointing at whoever is talking.
+- Tappable things are at least 64px tall. Number pad keys are 124px.
+- Learning screens share one layout:
+  1. **Top bar:** Home button on the left, place and screen title in the middle, stars or progress on the right.
+  2. **Main card:** the task, big, on the left.
+  3. **Side column:** Eva with a speech bubble, plus answers or the number pad.
+- Home is a scene, not a menu: sky, rainbow, two hills, the unicorn in the middle, and the four places as cards along the bottom.
+
+## Characters
+
+| Character | File | Role |
+|---|---|---|
+| Unicorn | `characters/unicorn.svg` | Sarina's own. Lives on Home and in the Stable. Wears what she buys with stars. |
+| Eva | `characters/eva.svg` | The helper robot. Gives hints and kind feedback. On every learning screen. |
+| Bunny | `characters/bunny.svg` | A friend in the world and in stories. |
+| Star | `characters/star.svg` | The reward. Shown next to every star count. |
+
+All drawings use the same style: flat fills, a thick ink outline, round shapes, dot eyes and pink cheeks. New drawings should match. No emoji and no photos.
+
+## How Eva talks
+
+- Short, warm and specific. "Yes! 8 + 5 = 13." not "Correct answer."
+- When an answer is wrong, she never says "wrong". She points to the next step: "Not quite. Try again, or ask Eva for the trick."
+- Hints teach the strategy, not the answer: "8 needs 2 to make 10. Take 2 from the 5, and 3 is left. So it is 10 + 3."
+
+## Learning patterns
+
+- **Teach a trick in three stages:** see it (pictures, step by step), try it with hints, then speedy facts with no hints.
+- **Math pictures:** ten-frames with dots. Purple dots for the first number, pink for the second, dashed circles for empty spaces.
+- **Stars:** 2 for a fast answer with no hint, 1 otherwise. Low pressure: no countdown clock on screen.
+- **Daily warm-up:** a short set (six facts in the design) offered by Eva on Home.
+- **Kanji:** trace the kanji on a grid, see its meaning and readings, then answer a reading question. A flower grows in her garden for each kanji learned.
+- **Stories:** a short story with a picture on top, one question at a time on the right, and the spelling words highlighted in the text.
+
+## Placeholders in the design
+
+These are sample values, not decisions: the star counts, the shop items and prices, the "Rainbow Falls" milestone at 200 stars, the story, and the six-question warm-up length. Kanji tracing and stroke order are drawn but not designed in detail yet. The unicorn has no name yet.

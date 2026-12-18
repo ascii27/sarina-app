@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Unicorn Stable: star shop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#35255A;text-decoration:none}a:hover{color:#4B2F8F}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; padding: 28px 32px; background: #F4ECFF; font-family: 'Nunito', sans-serif; color: #35255A; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 20px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; background: #FFFDF8; border: 3px solid #35255A; border-radius: 26px; padding: 10px 20px 10px 14px; font-weight: 800; font-size: 18px; line-height: 1"><svg aria-hidden="true" viewBox="0 0 24 24" style="width: 22px; height: 22px" fill="none" stroke="#35255A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Home</a>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+<span style="font-size: 15px; font-weight: 800; color: #4A3A78">Unicorn Stable · Rewards</span>
+<h1 style="margin: 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 34px; line-height: 1.1">Star shop</h1>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; background: #FFFDF8; border: 3px solid #35255A; border-radius: 28px; padding: 8px 20px 8px 12px">
+<svg aria-hidden="true" viewBox="0 0 24 24" style="width: 30px; height: 30px"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7-6.3-3.6-6.3 3.6 1.5-7L2 9.4l7-.8z" fill="#FFCF4A" stroke="#35255A" stroke-width="1.6" stroke-linejoin="round"/></svg>
+<span style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">{{ stars }}</span>
+<span style="font-size: 16px; font-weight: 800">stars to spend</span>
+</div>
+</div>
+
+<div style="flex-grow: 1; display: grid; grid-template-columns: 460px minmax(0, 1fr); gap: 24px">
+<div style="background: #FFFDF8; border: 3px solid #35255A; border-radius: 30px; overflow: hidden; display: flex; flex-direction: column">
+<div style="position: relative; flex-grow: 1; min-height: 380px; background: #DFF1FF; border-bottom: 3px solid #35255A; overflow: hidden">
+<div aria-hidden="true" style="position: absolute; left: -80px; right: -80px; bottom: -150px; height: 260px; border-radius: 50%; background: #9ED9A6"></div>
+<svg role="img" aria-label="Sarina's unicorn" viewBox="0 0 240 210" style="position: absolute; left: 50px; bottom: 52px; width: 360px; height: 315px" stroke="#35255A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M56 112C14 104 6 150 30 176c-4-22 12-34 30-36z" fill="#F08BB4"/><path d="M40 124c-14 6-16 24-8 38" fill="none" stroke="#9B86E8"/>
+<rect x="76" y="146" width="20" height="54" rx="10" fill="#EFE7FB"/><rect x="140" y="146" width="20" height="54" rx="10" fill="#EFE7FB"/>
+<ellipse cx="120" cy="128" rx="68" ry="44" fill="#ffffff"/>
+<rect x="100" y="150" width="20" height="54" rx="10" fill="#ffffff"/><rect x="162" y="148" width="20" height="56" rx="10" fill="#ffffff"/>
+<path d="M190 42l14-38 8 40z" fill="#FFCF4A"/>
+<path d="M160 48l4-24 16 18z" fill="#ffffff"/>
+<circle cx="184" cy="80" r="40" fill="#ffffff"/>
+<circle cx="156" cy="50" r="13" fill="#9B86E8"/><circle cx="146" cy="70" r="14" fill="#6DB7F2"/><circle cx="142" cy="92" r="14" fill="#7ED49A"/><circle cx="146" cy="114" r="13" fill="#F9D65C"/>
+<circle cx="198" cy="78" r="5" fill="#35255A" stroke="none"/><circle cx="208" cy="96" r="7" fill="#F8B6CF" stroke="none"/><path d="M188 100q8 8 16 0" fill="none"/>
+</svg>
+</div>
+<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35">{{ message }}</p>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 17px; font-weight: 800">Next magical place: Rainbow Falls</span>
+<div aria-hidden="true" style="height: 18px; border: 3px solid #35255A; border-radius: 12px; background: #ffffff; overflow: hidden"><div style="width: 64%; height: 100%; background: #F9D65C; border-right: 3px solid #35255A"></div></div>
+<span style="font-size: 15px; font-weight: 800; color: #4A3A78">128 of 200 stars earned so far</span>
+</div>
+</div>
+</div>
+
+<div style="background: #FFFDF8; border: 3px solid #35255A; border-radius: 30px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.2">Treats for your unicorn</h2>
+<div style="flex-grow: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+<sc-for list="{{ items }}" as="it" hint-placeholder-count="6"><button type="button" onClick="{{ it.buy }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 14px 10px; border: 3px solid #35255A; border-radius: 24px; background: {{ it.bg }}; color: #35255A; font-family: 'Nunito', sans-serif">
+<svg aria-hidden="true" viewBox="0 0 48 48" style="width: 72px; height: 72px"><path d="{{ it.d }}" fill="{{ it.fill }}" stroke="#35255A" stroke-width="2.5" stroke-linejoin="round"/></svg>
+<span style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 21px; line-height: 1.15; text-align: center">{{ it.name }}</span>
+<span style="display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 18px; line-height: 1"><svg viewBox="0 0 24 24" style="width: 20px; height: 20px"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7-6.3-3.6-6.3 3.6 1.5-7L2 9.4l7-.8z" fill="#FFCF4A" stroke="#35255A" stroke-width="1.8" stroke-linejoin="round"/></svg>{{ it.cost }}</span>
+<span style="font-size: 16px; font-weight: 800; line-height: 1.2; color: #3F3270">{{ it.status }}</span>
+</button></sc-for>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { stars: 128, owned: { crown: true }, last: '' };
+}
+renderVals() {
+const st = this.state;
+const circle = (x, y) => 'M' + (x - 7) + ' ' + y + 'a7 7 0 1 0 14 0a7 7 0 1 0-14 0z';
+const list = [
+{ id: 'crown', name: 'Flower crown', cost: 20, fill: '#F08BB4', d: circle(24, 13) + circle(34, 21) + circle(30, 33) + circle(18, 33) + circle(14, 21) },
+{ id: 'ribbon', name: 'Rainbow ribbon', cost: 30, fill: '#6DB7F2', d: 'M24 24L8 12v24zM24 24l16-12v24zM20 20h8v8h-8z' },
+{ id: 'blanket', name: 'Star blanket', cost: 45, fill: '#FFCF4A', d: 'M24 6l5.5 12.1 13 1.5-9.6 8.8 2.8 12.8-11.7-6.6-11.7 6.6 2.8-12.8-9.6-8.8 13-1.5z' },
+{ id: 'shoes', name: 'Sparkle horseshoes', cost: 60, fill: '#9B86E8', d: 'M12 40V22a12 12 0 0 1 24 0v18h-7V22a5 5 0 0 0-10 0v18z' },
+{ id: 'bed', name: 'Cloud bed', cost: 90, fill: '#ffffff', d: 'M14 36a8 8 0 0 1 0-16 11 11 0 0 1 21-2 9 9 0 0 1-1 18z' },
+{ id: 'charm', name: 'Heart charm', cost: 150, fill: '#F2766B', d: 'M24 40L8 24a9 9 0 0 1 16-10 9 9 0 0 1 16 10z' }
+];
+return {
+stars: st.stars,
+message: st.last || 'Tap a treat to give it to your unicorn. Earn more stars by learning.',
+items: list.map((it) => {
+const owned = !!st.owned[it.id];
+const can = !owned && st.stars >= it.cost;
+return {
+name: it.name, cost: it.cost, d: it.d, fill: it.fill,
+status: owned ? 'Yours' : can ? 'Tap to get it' : 'Need ' + (it.cost - st.stars) + ' more',
+bg: owned ? '#BDEBC8' : can ? '#FFF3C9' : '#F1EEF6',
+buy: () => {
+if (!can) return;
+const owned2 = Object.assign({}, st.owned);
+owned2[it.id] = true;
+this.setState({ stars: st.stars - it.cost, owned: owned2, last: 'Your unicorn loves the ' + it.name.toLowerCase() + '!' });
+}
+};
+})
+};
+}
+}
+</script>
+</body>
+</html>
