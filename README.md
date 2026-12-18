@@ -1,6 +1,6 @@
-# Sarina App — Kanji Quiz
+# Sarina App
 
-A kanji practice quiz for 3rd grade (漢字のまとめ). Plain Node.js, no dependencies.
+A learning app for a 3rd grader, set in a unicorn world: math tricks, kanji, stories and spelling, with stars to spend on her unicorn. Plain Node.js, no dependencies, no build step. See `CLAUDE.md` for the layout and `design/README.md` for the look.
 
 ## Project links
 
@@ -13,7 +13,7 @@ A kanji practice quiz for 3rd grade (漢字のまとめ). Plain Node.js, no depe
 npm start   # http://localhost:8000
 ```
 
-Questions live in `data/questions.json` and are re-read on every request. Answer history is written to `var/history.jsonl` (or `$HISTORY_FILE`).
+Content lives in `data/*.json` and is re-read on every request. Answer history is written to `var/history.jsonl` (or `$HISTORY_FILE`).
 
 ## Deploy
 

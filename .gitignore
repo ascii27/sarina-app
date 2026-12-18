@@ -2,3 +2,4 @@ node_modules/
 var/
 .DS_Store
 .env*
+.playwright-mcp/

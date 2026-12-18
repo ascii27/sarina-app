@@ -1,12 +1,16 @@
-// Kanji quiz web service. No dependencies: just `node server.js`.
+// Sarina App web service. No dependencies: just `node server.js`.
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+const progress = require("./lib/progress");
 
 const PORT = Number(process.env.PORT) || 8000;
 const HOST = process.env.HOST || "0.0.0.0";
 const PUBLIC_DIR = path.join(__dirname, "public");
-const QUESTIONS_FILE = path.join(__dirname, "data", "questions.json");
+const DATA_DIR = path.join(__dirname, "data");
+const QUESTIONS_FILE = path.join(DATA_DIR, "questions.json");
+// Content files served by GET /api/content/:name. Add a name here when its game is built.
+const CONTENT = new Set(["eva"]);
 // Answer history lives outside the app folder so deploys never overwrite it.
 const HISTORY_FILE = process.env.HISTORY_FILE || path.join(__dirname, "var", "history.jsonl");
 fs.mkdirSync(path.dirname(HISTORY_FILE), { recursive: true });
@@ -19,6 +23,7 @@ const TYPES = {
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
 };
 
 function send(res, status, body, type = "text/plain; charset=utf-8") {
@@ -56,29 +61,49 @@ function readBody(req, limit = 4096) {
   });
 }
 
-// POST /api/answers  { session, label, n, chosen }  — correctness is decided here, not by the client.
+// Checkers decide whether an answer is right, one per game. Each returns
+// { error } for a question or choice it doesn't know, or { ok, extra } where extra is added to the row.
+const CHECKERS = {
+  kanji({ n, chosen }) {
+    const q = loadQuestions().find(x => x.n === n);
+    if (!q) return { error: "unknown question" };
+    if (chosen !== q.answer && !q.wrong.includes(chosen)) return { error: "unknown choice" };
+    return { ok: chosen === q.answer, extra: { lv: q.lv } };
+  },
+};
+
+// POST /api/answers  { game?, session, label, n, chosen, ms?, hint? }
+// The server decides whether it is right and how many stars it earns. `game` defaults to kanji,
+// so the old kanji body still works.
 async function recordAnswer(req, res) {
   let body;
   try { body = JSON.parse(await readBody(req)); } catch { return sendJSON(res, 400, { error: "bad json" }); }
-  const { session, label, n, chosen } = body || {};
+  const { game = "kanji", session, label, n, chosen, ms, hint } = body || {};
   if (typeof session !== "string" || !/^[\w-]{1,64}$/.test(session)) return sendJSON(res, 400, { error: "bad session" });
-  const q = loadQuestions().find(x => x.n === n);
-  if (!q) return sendJSON(res, 400, { error: "unknown question" });
-  if (chosen !== q.answer && !q.wrong.includes(chosen)) return sendJSON(res, 400, { error: "unknown choice" });
+  const check = CHECKERS[game];
+  if (!check) return sendJSON(res, 400, { error: "unknown game" });
+  const result = check({ n, chosen });
+  if (result.error) return sendJSON(res, 400, { error: result.error });
 
+  const attempt = progress.priorTries(loadHistory(), { session, game, n }) + 1;
+  const usedHint = hint === true;
   const row = {
     t: new Date().toISOString(),
     session,
     label: typeof label === "string" ? label.slice(0, 40) : "",
-    n, lv: q.lv, chosen, ok: chosen === q.answer,
+    game, n, ...result.extra, chosen, ok: result.ok,
+    try: attempt,
+    ms: Number.isFinite(ms) && ms >= 0 ? Math.round(Math.min(ms, 3_600_000)) : null,
+    hint: usedHint,
+    stars: progress.starsForAnswer({ ok: result.ok, attempt, hint: usedHint }),
   };
   fs.appendFileSync(HISTORY_FILE, JSON.stringify(row) + "\n");
-  sendJSON(res, 201, { ok: row.ok });
+  sendJSON(res, 201, { ok: row.ok, stars: row.stars, balance: progress.profile(loadHistory()).stars });
 }
 
-// GET /api/stats — per-question tallies and recent rounds.
+// GET /api/stats — per-question kanji tallies and recent kanji rounds.
 function stats() {
-  const rows = loadHistory();
+  const rows = loadHistory().filter(r => progress.isAnswer(r) && progress.gameOf(r) === "kanji");
   const questions = {};
   const sessions = new Map();
   for (const r of rows) {
@@ -116,6 +141,14 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (url.pathname === "/api/stats") return sendJSON(res, 200, stats());
+
+    if (url.pathname === "/api/me") return sendJSON(res, 200, progress.profile(loadHistory()));
+
+    const content = url.pathname.match(/^\/api\/content\/([a-z]+)$/);
+    if (content) {
+      if (!CONTENT.has(content[1])) return sendJSON(res, 404, { error: "unknown content" });
+      return send(res, 200, fs.readFileSync(path.join(DATA_DIR, `${content[1]}.json`)), TYPES[".json"]);
+    }
   } catch (err) {
     console.error(`${url.pathname} failed:`, err.message);
     return sendJSON(res, 500, { error: "server error" });
@@ -132,7 +165,7 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-server.listen(PORT, HOST, () => console.log(`Kanji quiz listening on http://${HOST}:${PORT} (history: ${HISTORY_FILE})`));
+server.listen(PORT, HOST, () => console.log(`Sarina App listening on http://${HOST}:${PORT} (history: ${HISTORY_FILE})`));
 
 for (const sig of ["SIGINT", "SIGTERM"]) {
   process.on(sig, () => server.close(() => process.exit(0)));

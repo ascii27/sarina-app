@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sarina">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="icon" type="image/png" href="/img/icon-192.png">
+<title>かん字クイズ</title>
+<style>
+  :root {
+    --paper: #fbf7ef;
+    --ink: #2b2622;
+    --red: #d8342c;
+    --green: #2e8b57;
+    --line: #cfc5b4;
+    --accent: #f2a93b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: #efe6d6;
+    color: var(--ink);
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    display: flex; justify-content: center;
+  }
+  .ui { font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  main {
+    width: 100%; max-width: 720px; padding: 20px 16px 40px;
+  }
+  .card {
+    background: var(--paper);
+    border-radius: 18px;
+    box-shadow: 0 6px 24px rgba(60,40,20,.12);
+    padding: 24px;
+  }
+  h1 { margin: 0 0 4px; font-size: 30px; }
+  .sub { color: #7a6f63; margin-bottom: 20px; font-size: 15px; }
+  .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .btn {
+    font: inherit; font-size: 20px;
+    border: 2px solid var(--ink); border-radius: 14px;
+    background: #fff; color: var(--ink);
+    padding: 14px 10px; cursor: pointer;
+    transition: transform .08s, background .15s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn.primary { background: var(--accent); border-color: #c07a12; }
+  .btn small { display: block; font-size: 13px; color: #7a6f63; margin-top: 4px; }
+
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 16px; }
+  .progress { height: 10px; background: #e5dccb; border-radius: 99px; overflow: hidden; margin-bottom: 16px; }
+  .progress > div { height: 100%; background: var(--accent); transition: width .3s; }
+  .linkbtn { background: none; border: none; font: inherit; color: #7a6f63; text-decoration: underline; cursor: pointer; font-size: 15px; }
+
+  /* Question, written vertically like the worksheet */
+  .qwrap { display: flex; justify-content: center; align-items: flex-start; gap: 34px; margin: 8px 0 22px; min-height: 320px; }
+  .qnum {
+    font-size: 22px; width: 40px; height: 40px; border: 2px solid var(--ink); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .question {
+    writing-mode: vertical-rl;
+    font-size: 40px; line-height: 2.2;
+    letter-spacing: .08em;
+  }
+  .question rt { font-size: 15px; letter-spacing: 0; }
+  .box {
+    display: inline-block;
+    width: 1.35em; height: 1.35em;
+    border: 2px solid var(--ink);
+    vertical-align: middle;
+    background: #fff;
+    text-align: center; line-height: 1.3em;
+    margin: .1em 0;
+  }
+  /* Reading for the blank: drawn beside the box (right side, like furigana in vertical text) */
+  .blank { position: relative; display: inline-block; }
+  .yomi {
+    position: absolute;
+    left: calc(100% + 4px);
+    top: 50%;
+    transform: translateY(-50%);
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    font-size: 18px;
+    line-height: 1;
+    letter-spacing: 0;
+    font-weight: bold;
+    color: #1f5fa8;
+  }
+  .box.filled-ok { color: var(--green); border-color: var(--green); }
+  .box.filled-ng { color: var(--red); border-color: var(--red); }
+  .blankline {
+    border-left: 3px solid var(--ink); /* vertical-rl: underline sits to the left */
+    padding-left: 2px;
+  }
+  .hint { text-align: center; color: #7a6f63; font-size: 15px; margin-bottom: 12px; }
+
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .choice {
+    font-family: inherit; font-size: 46px; padding: 14px 6px; min-height: 92px;
+    border: 3px solid var(--ink); border-radius: 16px; background: #fff; cursor: pointer; color: var(--ink);
+  }
+  .choice.okay { font-size: 36px; }
+  .choice:disabled { cursor: default; }
+  .choice.correct { background: #e3f4ea; border-color: var(--green); color: var(--green); }
+  .choice.wrong { background: #fde7e5; border-color: var(--red); color: var(--red); text-decoration: line-through; }
+
+  .feedback { text-align: center; font-size: 26px; min-height: 44px; margin: 16px 0 6px; }
+  .feedback.ok { color: var(--green); }
+  .feedback.ng { color: var(--red); }
+  .next { width: 100%; margin-top: 8px; }
+
+  .score { text-align: center; }
+  .bigscore { font-size: 64px; margin: 8px 0; }
+  h3 { font-size: 20px; margin: 20px 0 10px; text-align: left; }
+  .ng-title { color: var(--red); }
+  .ok-title { color: var(--green); }
+  .missed { margin: 8px 0; text-align: left; }
+  .missed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+  .miss {
+    display: flex; align-items: center; gap: 14px;
+    background: #fff; border: 2px solid #f0c4c0; border-radius: 14px; padding: 10px 14px;
+  }
+  .miss .num { font-size: 16px; color: #7a6f63; min-width: 28px; }
+  .miss .sent { flex: 1; font-size: 20px; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; }
+  .miss .sent b { color: var(--green); font-size: 26px; }
+  .miss .picked { font-size: 14px; color: #7a6f63; text-align: center; white-space: nowrap; }
+  .miss .picked s { color: var(--red); font-size: 22px; display: block; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; margin-bottom: 18px; }
+  .chip {
+    background: #e3f4ea; color: var(--green); border: 2px solid #b5dcc4; border-radius: 99px;
+    padding: 4px 12px; font-size: 18px;
+  }
+  .chip b { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 22px; }
+  .btn.weak { background: #fde7e5; border-color: var(--red); }
+
+  /* Records */
+  .legend { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; font-size: 15px; color: #7a6f63; margin-bottom: 8px; }
+  .tile-dot { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: -8px; }
+  .tile-dot.ok, .tile.ok { background: #e3f4ea; border: 2px solid #8cc9a3; }
+  .tile-dot.ng, .tile.ng { background: #fde7e5; border: 2px solid #ec9a94; }
+  .tile-dot.none, .tile.none { background: #fff; border: 2px solid var(--line); }
+  .tiles { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; }
+  .tile { border-radius: 12px; padding: 6px 2px; text-align: center; }
+  .tile .tn { font-size: 13px; color: #7a6f63; }
+  .tile .tk { font-size: 26px; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; line-height: 1.2; }
+  .tile.lv5 .tk { font-size: 18px; line-height: 1.8; }
+  .tile .tc { font-size: 14px; white-space: nowrap; font-weight: bold; }
+  .tile .tc .r { color: var(--green); } .tile .tc .w { color: var(--red); }
+  .rounds { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .rounds th, .rounds td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e5dccb; }
+  .rounds th { color: #7a6f63; font-weight: normal; font-size: 14px; }
+  #records { max-height: calc(100dvh - 40px); overflow-y: auto; }
+  @media (max-width: 700px) { .tiles { grid-template-columns: repeat(5, 1fr); } }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row .btn { flex: 1; min-width: 160px; }
+  .hidden { display: none !important; }
+
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .pop { animation: pop .25s ease-out; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .shake { animation: shake .3s; }
+
+  /* Touch: no double-tap zoom or grey tap flash on iPad */
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+  /* iPad landscape (and other wide, short screens): question left, answers right, no scrolling */
+  @media (orientation: landscape) and (min-width: 800px) {
+    body { min-height: 100dvh; align-items: center; }
+    main { max-width: 1180px; padding: 16px 24px; }
+    .card { padding: 20px 32px; }
+
+    #quiz { height: calc(100dvh - 32px); display: flex; flex-direction: column; }
+    .topbar { font-size: 20px; margin-bottom: 10px; }
+    .linkbtn { font-size: 18px; }
+    .progress { height: 12px; margin-bottom: 10px; }
+
+    .quizbody {
+      flex: 1; min-height: 0;
+      display: grid; grid-template-columns: 1fr 1.15fr; gap: 32px; align-items: center;
+    }
+    .qwrap {
+      height: 100%; min-height: 0; margin: 0;
+      align-items: center; gap: 44px;
+      background: #fff; border: 2px solid var(--line); border-radius: 16px;
+    }
+    .question { font-size: min(58px, 7vh); max-height: 100%; }
+    .question rt { font-size: min(18px, 2.3vh); }
+    .yomi { font-size: min(22px, 2.8vh); }
+    .qnum { font-size: 26px; width: 48px; height: 48px; align-self: flex-start; margin-top: 24px; }
+
+    .apanel { display: flex; flex-direction: column; justify-content: center; }
+    .hint { font-size: 20px; margin-bottom: 14px; }
+    .choices { gap: 16px; }
+    .choice { font-size: min(68px, 8.5vh); min-height: min(140px, 17vh); border-radius: 20px; }
+    .choice.okay { font-size: min(48px, 6vh); }
+    .feedback { font-size: 30px; min-height: 48px; margin: 14px 0 4px; }
+    /* Keep the button's space reserved so the answers don't jump when it appears */
+    .next.hidden { display: block !important; visibility: hidden; }
+    .next { font-size: 24px; padding: 16px; }
+
+    /* Start + result screens: bigger targets, levels in one row */
+    h1 { font-size: 40px; }
+    .sub { font-size: 20px; margin-bottom: 28px; }
+    .levels { grid-template-columns: repeat(5, 1fr); gap: 16px; }
+    .btn { font-size: 26px; padding: 22px 12px; }
+    .btn small { font-size: 16px; }
+    #result, #records { max-height: calc(100dvh - 32px); overflow-y: auto; }
+    .levels .btn small.prog { font-size: 15px; }
+  }
+
+  @media (max-width: 480px) {
+    .question { font-size: 34px; }
+    .choice { font-size: 40px; min-height: 80px; }
+    .choice.okay { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- Start screen -->
+  <section id="start" class="card ui">
+    <div class="topbar"><a class="btn" href="/#/kanji" style="text-decoration:none;padding:12px 22px;font-size:20px">◀ Kanji Garden</a></div>
+    <h1>かん字クイズ 📝</h1>
+    <div class="sub">3年 漢字のまとめ ①　— 正しいかん字をえらぼう！</div>
+    <div class="levels" id="levelButtons"></div>
+    <div style="margin-top:16px" class="row">
+      <button class="btn primary" id="allBtn">ぜんぶ（50もん）<small>まぜてしゅつだい</small></button>
+    </div>
+    <div style="margin-top:12px" class="row">
+      <button class="btn weak hidden" id="weakBtn"></button>
+      <button class="btn" id="recordsBtn">きろく 📊<small>できた・まちがえたもんだい</small></button>
+    </div>
+  </section>
+
+  <!-- Records screen -->
+  <section id="records" class="card ui hidden">
+    <div class="topbar">
+      <h2 style="margin:0">きろく 📊</h2>
+      <button class="linkbtn" id="recordsBackBtn">もどる</button>
+    </div>
+    <div id="recordsSummary" class="sub"></div>
+    <div class="legend">
+      <span class="tile-dot ok"></span>さいごにせいかい
+      <span class="tile-dot ng"></span>さいごにまちがい
+      <span class="tile-dot none"></span>まだ
+    </div>
+    <div id="recordsLevels"></div>
+    <h3>さいきんのクイズ</h3>
+    <table class="rounds"><thead><tr><th>日じ</th><th>クイズ</th><th>てん</th><th>まちがえたもんだい</th></tr></thead>
+      <tbody id="roundsBody"></tbody></table>
+  </section>
+
+  <!-- Quiz screen -->
+  <section id="quiz" class="card hidden">
+    <div class="topbar ui">
+      <span id="levelLabel"></span>
+      <span id="counter"></span>
+      <button class="linkbtn" id="quitBtn">やめる</button>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="quizbody">
+      <div class="qwrap">
+        <div class="question" id="question"></div>
+        <div class="qnum ui" id="qnum"></div>
+      </div>
+      <div class="apanel">
+        <div class="hint ui" id="hint"></div>
+        <div class="choices" id="choices"></div>
+        <div class="feedback ui" id="feedback"></div>
+        <button class="btn primary next ui hidden" id="nextBtn">つぎへ ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Result screen -->
+  <section id="result" class="card score ui hidden">
+    <div id="resultMsg" style="font-size:26px"></div>
+    <div class="bigscore" id="resultScore"></div>
+    <div id="missedWrap" class="missed hidden">
+      <h3 class="ng-title">✖ まちがえたもんだい（<span id="missedCount"></span>）</h3>
+      <div id="missedList" class="missed-grid"></div>
+    </div>
+    <div id="correctWrap" class="hidden">
+      <h3 class="ok-title">⭕ できたもんだい（<span id="correctCount"></span>）</h3>
+      <div id="correctList" class="chips"></div>
+    </div>
+    <div class="row">
+      <button class="btn primary hidden" id="retryMissedBtn">まちがえたのをもう一ど</button>
+      <button class="btn" id="againBtn">もう一ど</button>
+      <button class="btn" id="homeBtn">さいしょへ</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/*
+  Question syntax:
+    {漢字|よみ}  = context word shown with furigana
+    [よみ]       = the blank (box with furigana for levels 1-4, underlined kana for level 5)
+  answer   = correct choice
+  wrong    = distractors (visually similar / easily confused)
+*/
+let QUESTIONS = [];
+
+const PRAISE = ["せいかい！🎉", "すごい！⭐", "やったね！✨", "かんぺき！💮", "そのちょうし！👍"];
+
+const $ = id => document.getElementById(id);
+let deck = [], idx = 0, answers = [], lastDeck = [], currentLabel = "", sessionId = "", shownAt = 0;
+let STATS = { questions: {}, sessions: [] };
+
+function newSessionId() {
+  return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+}
+
+// Fire-and-forget: a failed save never blocks the quiz.
+function saveAnswer(item, chosen) {
+  fetch("/api/answers", {
+    method: "POST", keepalive: true,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ game: "kanji", session: sessionId, label: currentLabel, n: item.n, chosen,
+      ms: Math.round(performance.now() - shownAt) }),
+  }).catch(() => {});
+}
+
+function loadStats() {
+  return fetch("/api/stats").then(r => r.ok ? r.json() : STATS).then(s => (STATS = s)).catch(() => STATS);
+}
+
+// Sentence as plain text, with the answer swapped into the blank (for lists).
+function plainWithAnswer(item) {
+  return esc(item.q.replace(/\{([^|}]+)\|[^}\]]+[}\]]/g, "$1"))
+    .replace(/\[([^\]]+)\]/, `<b>${esc(item.answer)}</b>`);
+}
+
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function esc(s) { return s.replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c])); }
+
+// Render question text. fill = { text, cls } to put an answer into the blank.
+function renderQuestion(item, fill) {
+  return esc(item.q)
+    .replace(/\{([^|}]+)\|([^}\]]+)[}\]]/g, (_, k, r) => `<ruby>${k}<rt>${r}</rt></ruby>`)
+    .replace(/\[([^\]]+)\]/, (_, r) => {
+      if (item.lv === 5) {
+        const inner = fill ? `<span class="${fill.cls}">${esc(fill.text)}</span>` : r;
+        return `<span class="blankline">${inner}</span>`;
+      }
+      const content = fill ? esc(fill.text) : "";
+      return `<span class="blank"><span class="box ${fill ? fill.cls : ""}">${content}</span><span class="yomi">${r}</span></span>`;
+    });
+}
+
+function show(id) {
+  for (const s of ["start", "quiz", "result", "records"]) $(s).classList.toggle("hidden", s !== id);
+  window.scrollTo(0, 0);
+}
+
+function startQuiz(items, label) {
+  lastDeck = items; currentLabel = label; sessionId = newSessionId();
+  deck = shuffle(items); idx = 0; answers = [];
+  $("levelLabel").textContent = label;
+  show("quiz");
+  renderCard();
+}
+
+function renderCard() {
+  const item = deck[idx];
+  $("counter").textContent = `${idx + 1} / ${deck.length}`;
+  $("bar").style.width = `${(idx / deck.length) * 100}%`;
+  $("qnum").textContent = item.n;
+  $("question").innerHTML = renderQuestion(item);
+  $("hint").textContent = item.lv === 5
+    ? "せんのところを、かん字とおくりがなで書くと？"
+    : "□に入るかん字はどれ？";
+  $("feedback").textContent = ""; $("feedback").className = "feedback ui";
+  $("nextBtn").classList.add("hidden");
+  shownAt = performance.now();
+
+  const box = $("choices"); box.innerHTML = "";
+  for (const opt of shuffle([item.answer, ...item.wrong])) {
+    const b = document.createElement("button");
+    b.className = "choice" + (item.lv === 5 ? " okay" : "");
+    b.textContent = opt;
+    b.onclick = () => choose(b, opt, item);
+    box.appendChild(b);
+  }
+}
+
+function choose(btn, opt, item) {
+  const buttons = [...$("choices").children];
+  buttons.forEach(b => b.disabled = true);
+  const ok = opt === item.answer;
+  answers.push({ item, chosen: opt, ok });
+  saveAnswer(item, opt);
+  const fb = $("feedback");
+  if (ok) {
+    btn.classList.add("correct");
+    fb.textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+    fb.className = "feedback ui ok pop";
+    $("question").innerHTML = renderQuestion(item, { text: item.answer, cls: "filled-ok" });
+  } else {
+    btn.classList.add("wrong");
+    buttons.find(b => b.textContent === item.answer).classList.add("correct");
+    fb.textContent = `ざんねん… 正しくは「${item.answer}」`;
+    fb.className = "feedback ui ng shake";
+    $("question").innerHTML = renderQuestion(item, { text: item.answer, cls: "filled-ng" });
+  }
+  $("nextBtn").classList.remove("hidden");
+  $("nextBtn").focus();
+}
+
+function next() {
+  idx++;
+  if (idx < deck.length) renderCard(); else finish();
+}
+
+function finish() {
+  $("bar").style.width = "100%";
+  const missed = answers.filter(a => !a.ok).sort((a, b) => a.item.n - b.item.n);
+  const right = answers.filter(a => a.ok).sort((a, b) => a.item.n - b.item.n);
+  const total = answers.length, pct = right.length / total;
+  $("resultScore").textContent = `${right.length} / ${total}`;
+  $("resultMsg").textContent =
+    pct === 1 ? "ぜんもんせいかい！💮🎉" :
+    pct >= .8 ? "よくできました！⭐" :
+    pct >= .5 ? "がんばったね！もう少し！" : "れんしゅうしよう！💪";
+
+  $("missedCount").textContent = missed.length;
+  $("missedList").innerHTML = missed.map(a => `
+    <div class="miss">
+      <span class="num">${a.item.n}</span>
+      <span class="sent">${plainWithAnswer(a.item)}</span>
+      <span class="picked">えらんだの<s>${esc(a.chosen)}</s></span>
+    </div>`).join("");
+
+  $("correctCount").textContent = right.length;
+  $("correctList").innerHTML = right.map(a =>
+    `<span class="chip">${a.item.n} <b>${esc(a.item.answer)}</b></span>`).join("");
+
+  $("missedWrap").classList.toggle("hidden", missed.length === 0);
+  $("correctWrap").classList.toggle("hidden", right.length === 0);
+  $("retryMissedBtn").classList.toggle("hidden", missed.length === 0);
+  show("result");
+}
+
+// Questions whose most recent answer was wrong.
+function weakQuestions() {
+  return QUESTIONS.filter(q => STATS.questions[q.n]?.last === false);
+}
+
+// Start screen, built from the questions and her saved record.
+function buildStart() {
+  const levels = [...new Set(QUESTIONS.map(q => q.lv))].sort((a, b) => a - b);
+  $("levelButtons").innerHTML = "";
+  for (const lv of levels) {
+    const items = QUESTIONS.filter(q => q.lv === lv);
+    const nums = items.map(q => q.n);
+    const done = items.filter(q => STATS.questions[q.n]?.last === true).length;
+    const b = document.createElement("button");
+    b.className = "btn";
+    b.innerHTML = `レベル${lv}<small>${lv === 5 ? "おくりがなも" : `${Math.min(...nums)}〜${Math.max(...nums)}`}</small>` +
+      `<small class="prog">できた ${done} / ${items.length}</small>`;
+    b.onclick = () => startQuiz(items, `レベル${lv}`);
+    $("levelButtons").appendChild(b);
+  }
+  $("allBtn").innerHTML = `ぜんぶ（${QUESTIONS.length}もん）<small>まぜてしゅつだい</small>`;
+  const weak = weakQuestions();
+  $("weakBtn").innerHTML = `にがてをれんしゅう ✏️<small>まえにまちがえた ${weak.length}もん</small>`;
+  $("weakBtn").classList.toggle("hidden", weak.length === 0);
+}
+
+function goHome() {
+  show("start");
+  loadStats().then(buildStart);
+}
+
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+function showRecords() {
+  show("records");
+  loadStats().then(() => {
+    const qs = STATS.questions;
+    let right = 0, wrong = 0;
+    for (const s of Object.values(qs)) { right += s.right; wrong += s.wrong; }
+    const tried = Object.keys(qs).length;
+    $("recordsSummary").textContent = right + wrong === 0
+      ? "まだきろくがありません。クイズをやってみよう！"
+      : `こたえたかず ${right + wrong}かい　⭕ ${right}　✖ ${wrong}（せいかいりつ ${Math.round(right / (right + wrong) * 100)}%）　やったもんだい ${tried} / ${QUESTIONS.length}`;
+
+    const levels = [...new Set(QUESTIONS.map(q => q.lv))].sort((a, b) => a - b);
+    $("recordsLevels").innerHTML = levels.map(lv => {
+      const tiles = QUESTIONS.filter(q => q.lv === lv).map(q => {
+        const s = qs[q.n];
+        const cls = !s ? "none" : s.last ? "ok" : "ng";
+        const tip = s && s.wrong ? `まちがえた答え: ${Object.keys(s.wrongChoices).join("・")}` : "";
+        return `<div class="tile ${cls} ${lv === 5 ? "lv5" : ""}" title="${esc(tip)}">
+          <div class="tn">${q.n}</div><div class="tk">${esc(q.answer)}</div>
+          <div class="tc">${s ? `<span class="r">○${s.right}</span> <span class="w">×${s.wrong}</span>` : "&nbsp;"}</div>
+        </div>`;
+      }).join("");
+      return `<h3>レベル${lv}</h3><div class="tiles">${tiles}</div>`;
+    }).join("");
+
+    $("roundsBody").innerHTML = STATS.sessions.length === 0
+      ? `<tr><td colspan="4">まだありません</td></tr>`
+      : STATS.sessions.map(s => `<tr>
+          <td>${fmtDate(s.endedAt)}</td>
+          <td>${esc(s.label || "")}</td>
+          <td>${s.correct} / ${s.answered}</td>
+          <td style="color:var(--red)">${s.missed.map(n => {
+            const q = QUESTIONS.find(x => x.n === n);
+            return q ? `${n}(${esc(q.answer)})` : n;
+          }).join("、 ") || "<span style='color:var(--green)'>なし 💮</span>"}</td>
+        </tr>`).join("");
+  });
+}
+
+Promise.all([
+  fetch("/api/questions").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  loadStats(),
+])
+  .then(([data]) => { QUESTIONS = data; buildStart(); })
+  .catch(() => { $("levelButtons").textContent = "もんだいをよみこめませんでした。ページをもう一どひらいてね。"; });
+
+$("allBtn").onclick = () => startQuiz(QUESTIONS, "ぜんぶ");
+$("weakBtn").onclick = () => startQuiz(weakQuestions(), "にがてれんしゅう");
+$("recordsBtn").onclick = showRecords;
+$("recordsBackBtn").onclick = goHome;
+$("nextBtn").onclick = next;
+$("quitBtn").onclick = goHome;
+$("homeBtn").onclick = goHome;
+$("againBtn").onclick = () => startQuiz(lastDeck, currentLabel);
+$("retryMissedBtn").onclick = () =>
+  startQuiz(answers.filter(a => !a.ok).map(a => a.item), "まちがえたもんだい");
+</script>
+</body>
+</html>
