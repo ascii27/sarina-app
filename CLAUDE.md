@@ -28,10 +28,31 @@ A learning app made for Sarina, a 3rd grader: math, kanji and English, with dril
 
 ```sh
 npm start        # http://localhost:8000 (PORT and HOST env vars override)
-npm run deploy   # scp to sarina-app.exe.xyz, restart kanji-quiz, then check /healthz
+npm run deploy   # scp to sarina-app.exe.xyz, restart kanji-quiz, then check /healthz (see Deploying)
 ```
 
 There are no tests or linter yet. To check a change, run the server and use the page (and `curl` the API).
+
+## Deploying
+
+The live app at https://sarina-app.exe.xyz runs on an exe.dev VM as the systemd service `kanji-quiz` (user `exedev`, app in `~/kanji-quiz`). `deploy.sh` copies the files from **your working tree**, so what's on disk is what goes live.
+
+When: deploy after a PR is merged into `main`, so the live app always matches `main`. Don't deploy an unmerged branch unless Michael asks for it.
+
+Steps:
+
+1. Get a clean, up-to-date `main`: `git fetch origin && git checkout main && git pull --ff-only` and check that `git status` is clean. If you are on another branch with work in progress, use a worktree instead: `git worktree add /tmp/sarina-deploy origin/main` and run the deploy from there.
+2. Check that SSH works: `ssh sarina-app.exe.xyz true`. exe.dev lets in the SSH keys registered to Michael's exe.dev account; no other secret is needed. If this fails, stop and tell Michael (the machine's key may need adding with `ssh exe.dev ssh-key add`). Don't try other hosts or credentials.
+3. Run `npm run deploy`. It copies `server.js`, `package.json`, `lib/`, `public/` and `data/` to the VM, installs `kanji-quiz.service`, restarts the service, then curls `/healthz`. It must end with `ok — deployed to https://sarina-app.exe.xyz/`.
+4. Check the live app: `curl -fsS https://sarina-app.exe.xyz/api/me` and `/api/kanji` should return JSON, and the screens the change touched should load (open them in a browser if you can).
+5. Say what was deployed (the commit hash from `git rev-parse --short HEAD`) in the Linear ticket or PR.
+
+Rules:
+
+- Never touch `/home/exedev/kanji-quiz-data/history.jsonl` on the VM: it is Sarina's progress record. Deploys don't copy over it, and you must not delete, edit or replace it by hand.
+- The deploy doesn't remove files that a change deleted. If a deleted file would still be served and matter, remove it on the VM by hand (only inside `~/kanji-quiz`).
+- To roll back, check out the last good commit of `main` (in a worktree) and run `npm run deploy` from there.
+- If the deploy or the health check fails, look at `ssh sarina-app.exe.xyz 'journalctl -u kanji-quiz -n 50 --no-pager'`, fix the problem or roll back, and tell Michael.
 
 ## API
 
