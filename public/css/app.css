@@ -315,26 +315,29 @@ body[data-place="stable"] { --place-bg: var(--bg-stable); }
 .medal.empty { border: var(--outline-small); border-style: dashed; border-color: var(--ghost); border-radius: 50%; }
 
 /* The trick list */
+.math-tricks { grid-template-columns: minmax(0, 1fr) 300px; }
+.math-tricks .main-card { padding: 24px 24px; gap: 14px; }
 .math-tricks .menu-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .math-tricks .badge-total {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 6px 16px 6px 8px; border: var(--outline-small); border-radius: var(--radius-chip); background: var(--highlight);
   font-size: var(--text-body); font-weight: 800;
 }
-.tricks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; min-height: 0; grid-auto-rows: 1fr; }
+.tricks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex: 1; min-height: 0; grid-auto-rows: 1fr; }
 .trick {
-  display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 14px;
+  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 12px;
   background: var(--card); border: var(--outline); border-radius: var(--radius-tile);
 }
 .trick .num {
-  flex: none; width: 46px; height: 46px; border-radius: 50%; border: var(--outline);
+  flex: none; width: 42px; height: 42px; border-radius: 50%; border: var(--outline);
   display: flex; align-items: center; justify-content: center;
   background: var(--rainbow-yellow); font: 800 24px/1 var(--font-display);
 }
 .trick .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.trick .name { font: 800 21px/1.1 var(--font-display); }
-.trick .line { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stage-marks { display: flex; align-items: center; gap: 5px; flex: none; }
+.trick .name { font: 800 20px/1.05 var(--font-display); }
+.trick .line { font-size: 15px; line-height: 1.25; }
+.stage-marks { display: grid; grid-template-columns: auto auto; justify-items: center; align-items: center; gap: 4px; flex: none; }
+.stage-marks .medal { grid-column: 1 / -1; grid-row: 1; }
 .stage-marks .mark { width: 14px; height: 14px; border-radius: 50%; border: var(--outline-small); background: var(--card); }
 .stage-marks .mark.on { background: var(--rainbow-green); }
 

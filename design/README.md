@@ -11,6 +11,7 @@ The look and feel for the Sarina App. Every new screen should follow this guide.
 |---|---|
 | `tokens.css` | Colors, fonts, sizes and shapes as CSS variables. Use these instead of typing values by hand. |
 | `characters/` | The unicorn, Eva the robot, the bunny and the star as SVG files. Reuse them; don't redraw them. |
+| `pictures/` | Smaller drawings in the same style: base-ten blocks and the Math Meadow trick badge. |
 | `previews/` | A picture of each designed screen. Look here first to see what a screen should look like. |
 | `screens/` | The source of each designed screen, exported from the design canvas. Reference only (see below). |
 
@@ -37,8 +38,9 @@ Each place has its own background color so she always knows where she is.
 | Place | Screen | Background | Preview |
 |---|---|---|---|
 | Home (unicorn world) | `screens/Main.dc.html` | `--bg-home` sky | `previews/home.png` |
-| Math Meadow: lesson | `screens/MakingTens.dc.html` | `--bg-math-lesson` lilac | `previews/making-tens.png` |
-| Math Meadow: drill | `screens/FactSprint.dc.html` | `--bg-math-drill` mint | `previews/speedy-facts.png` |
+| Math Meadow: lesson ("See it") | `screens/MakingTens.dc.html` | `--bg-math-lesson` lilac | `previews/making-tens.png`, `previews/trick-lesson.png` |
+| Math Meadow: "Try it with hints" | (built from the drill screen) | `--bg-math-lesson` lilac | `previews/try-it.png` |
+| Math Meadow: drill ("Speedy tricks", warm-up) | `screens/FactSprint.dc.html` | `--bg-math-drill` mint | `previews/speedy-facts.png` |
 | Story Cottage (English) | `screens/StoryTime.dc.html` | `--bg-story` pale blue | `previews/story-time.png` |
 | Kanji Garden: kanji quiz | `screens/Kanji.dc.html` | `--bg-kanji` pale pink | `previews/kanji.png` |
 | Unicorn Stable (rewards) | `screens/Stable.dc.html` | `--bg-stable` lilac | `previews/star-shop.png` |
@@ -92,13 +94,16 @@ All drawings use the same style: flat fills, a thick ink outline, round shapes, 
 
 ## Learning patterns
 
-- **Teach a trick in three stages:** see it (pictures, step by step), try it with hints, then speedy facts with no hints.
-- **Math pictures:** ten-frames with dots. Purple dots for the first number, pink for the second, dashed circles for empty spaces.
-- **Stars:** 2 for a fast answer with no hint, 1 otherwise. Low pressure: no countdown clock on screen.
-- **Daily warm-up:** a short set (six facts in the design) offered by Eva on Home.
+- **Teach a trick in three stages:** see it (Eva's lesson, 3 to 5 steps with pictures), try it with hints (8 problems written as steps, with a box to fill for each number), then speedy tricks (10 problems with the number pad, no steps; "Show trick" brings the steps back and counts as a hint).
+- **Math pictures:** ten-frames with dots, and base-ten blocks (`pictures/base-ten-blocks.svg`: tens rods of 10 cubes and ones cubes stacked in columns of 5). Purple for the first number, pink for the second, dashed for empty spaces or what was taken away. Times tricks also use equal groups (rounded tiles with the number in them) and big number cards; a highlighted (`--highlight`) card is the new number.
+- **Boxes to fill:** the box she is filling has a dashed outline on `--highlight`; a right box turns `--correct`, a miss turns `--wrong` with "Not quite" written below. After two misses Eva fills the box in.
+- **Number pad:** 1 to 9, Clear, 0 and Go, keys 124px tall, up to 4 digits. Go turns into Next when a problem is done.
+- **Stars:** 2 for a fast answer with no hint, 1 otherwise. Each trick has its own "fast" time (3 seconds for Make 10, up to 10 seconds for two-digit times). Low pressure: no countdown clock on screen.
+- **Badges:** a trick's badge (`pictures/badge.svg`) is earned with 8 of 10 right and fast in one speedy round. Until then its spot is a dashed circle.
+- **Daily warm-up:** six problems mixed from the tricks she has learned, offered by Eva on Home until it is done for the day. Problems she was slow on or missed come back more often.
 - **Kanji:** the sentence quiz from her school tests. The sentence is written top to bottom in the main card, with furigana and one blank: a highlighted box with its reading beside it (at level 5, the underlined reading, and she picks kanji plus okurigana). Four large choice tiles sit on the right, with Eva below them and the garden strip at the bottom. A miss turns the tile `--wrong` with "Not quite", and Eva gives the hint: the reading and a part of the kanji to look for. A second miss shows the answer ("This one") and moves on. A flower blooms for a kanji answered right on the first try 3 times in a row, and stays once it has bloomed. Empty spots are dashed circles. Kanji tracing was dropped (Dec 18, 2026).
 - **Stories:** a short story with a picture on top, one question at a time on the right, and the spelling words highlighted in the text.
 
 ## Placeholders in the design
 
-These are sample values, not decisions: the star counts, the shop items and prices, the "Rainbow Falls" milestone at 200 stars, the story, and the six-question warm-up length. The unicorn has no name yet. `previews/kanji.png` is a screenshot of the built quiz, not a canvas export.
+These are sample values, not decisions: the star counts, the shop items and prices, the "Rainbow Falls" milestone at 200 stars, and the story. The six-question warm-up is now built that way (ASC-175). The unicorn has no name yet. `previews/kanji.png`, `previews/trick-lesson.png` and `previews/try-it.png` are screenshots of the built app, not canvas exports.

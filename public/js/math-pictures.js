@@ -109,5 +109,5 @@ export function picture(spec) {
   else if (spec.kind === "groups") body = groups(spec);
   else if (spec.kind === "cards") body = cards(spec);
   else return null;
-  return h("div", { class: `picture ${spec.kind}` }, body);
+  return h("div", { class: `picture pic-${spec.kind}` }, body);
 }

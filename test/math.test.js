@@ -52,8 +52,15 @@ test("every trick makes problems whose steps add up", () => {
       const text = JSON.stringify(p.steps);
       assert.ok(!/undefined|NaN/.test(text), `${u.trick} ${p.n}: ${text}`);
       assert.ok(!/[{}[\]]/.test(p.steps.map(s => s.hint).join("")), `${u.trick}: hint has an unfilled name`);
+      const checked = math.check(content, { unit: u.id, mode: "speedy", n: p.n, chosen: answer, ms: 1 });
+      assert.equal(checked.ok, true, `${u.trick} ${p.n}: the server accepts its own problems`);
     }
   }
+});
+
+test("units 1 to 10 are all here, in the ticket's order", () => {
+  assert.deepEqual(content.units.map(u => u.trick),
+    ["make10", "leftToRight", "roundAdd", "roundSub", "breakApart", "times5", "times9", "times11", "doubleHalve", "roundTimes"]);
 });
 
 test("each trick's steps follow its rule", () => {
@@ -68,6 +75,14 @@ test("each trick's steps follow its rule", () => {
     assert.ok(s.answer > 0 && s.down + s.d === s.answer);
     const l = vars("leftToRight");
     assert.equal(l.tens + l.ones, l.answer);
+    const e = vars("times11");
+    assert.ok(e.mid <= 9 && e.answer === e.bt * 100 + e.mid * 10 + e.bo, "11 × ab = a (a+b) b");
+    const h = vars("doubleHalve");
+    assert.ok(Number.isInteger(h.ha) && h.ha * h.db === h.answer);
+    const r10 = vars("roundTimes");
+    assert.ok(r10.big - r10.extra === r10.answer && [1, 2].includes(r10.d));
+    const b5 = vars("breakApart");
+    assert.equal(b5.x + b5.y, b5.answer);
   }
 });
 
@@ -86,6 +101,9 @@ test("check: the server works out the answer from the problem", () => {
   assert.ok(math.check(content, { unit: 3, mode: "speedy", n: "47+9", chosen: "12345" }).error);
   assert.ok(math.check(content, { unit: 3, mode: "speedy", n: "47+9", chosen: -1 }).error);
   assert.ok(math.check(content, { unit: 3, mode: "speedy", n: "47+9;", chosen: 56 }).error);
+  assert.ok(math.check(content, { unit: 8, mode: "speedy", n: "11x99", chosen: 1089 }).error, "times 11: digits add up to 9 or less");
+  assert.ok(math.check(content, { unit: 6, mode: "speedy", n: "48x6", chosen: 288 }).error, "times 5 needs a 5");
+  assert.equal(math.check(content, { unit: 10, mode: "speedy", n: "59x7", chosen: 413, ms: 9000 }).fast, true, "10 s for two-digit times");
 });
 
 test("stars: 2 for fast with no hint, 1 for any other right answer", () => {
