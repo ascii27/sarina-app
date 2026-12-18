@@ -12,7 +12,7 @@
   "places": {
     "math": "Math Meadow has number tricks that make big sums easy. Start with a warm-up or learn a trick!",
     "kanji": "Let's find the kanji that fits each sentence. You can do it!",
-    "story": "Stories, word games and a spelling bee are on the way. I can't wait!",
+    "story": "Read a story with me, then play with its words. Each story you finish opens a new one!",
     "stable": "Your unicorn lives here. Soon you can spend your stars on treats!"
   },
   "comingSoon": "Coming soon",
@@ -73,6 +73,43 @@
     },
     "warmupSummary": "You answered {n} problems and earned {stars} stars for your unicorn.",
     "warmupFirst": "We have not learned a trick yet, so let's warm up with Make 10!",
+    "offline": "I can't reach the app right now. Let's try again."
+  },
+  "story": {
+    "shelf": "Pick a story. When you finish one, a new story opens!",
+    "shelfAllDone": "You read every story! Read your favorite again, or play Word match.",
+    "start": "Read the story, then tap the answer you think is right.",
+    "words": "Tap a yellow word to see what it means.",
+    "means": "“{word}” means {meaning}.",
+    "yes": [
+      "Yes!",
+      "Great job!",
+      "You got it!",
+      "Wonderful!",
+      "That's it!"
+    ],
+    "quote": "The story says:",
+    "notQuite": "Not quite. Read the part I marked again, then try once more.",
+    "reveal": "This is the answer. The story says:",
+    "last": "That was the last question!",
+    "done": {
+      "all": "Every answer right on the first try! You are a super reader.",
+      "most": "Wonderful reading! You found the answers in the story.",
+      "some": "Nice reading! Looking back at the story really helps."
+    },
+    "opened": "A new story is open: {title}!",
+    "match": "Tap a word, then tap what it means.",
+    "matchYes": "Yes! “{word}” means {meaning}.",
+    "matchMiss": "Not quite. Read that meaning again, and try another one.",
+    "gap": "Which word fits the sentence? Read it with each word.",
+    "gapMiss": "Not quite. Read the sentence again with another word.",
+    "gapReveal": "The word is “{word}”. Read the sentence with it!",
+    "wordsDone": {
+      "all": "Every word right on the first try! Your word power is growing.",
+      "most": "Great word work! You know so many story words.",
+      "some": "Nice try! These words will come back so you can practise."
+    },
+    "noWords": "Word match uses the words from stories you have read. Let's read a story first!",
     "offline": "I can't reach the app right now. Let's try again."
   }
 }

@@ -51,3 +51,12 @@ export async function postLessonSeen(unit) {
   });
   if (!r.ok) throw new Error(`/api/math/seen ${r.status}`);
 }
+
+// Story Cottage: each story with whether it is open and finished, and how many story words she has.
+export const getStories = () => getJSON("/api/story");
+
+// One open story: its picture, paragraphs, words and questions (the server keeps the answers).
+export const getStory = id => getJSON(`/api/story/${id}`);
+
+// A Word match round: { match: { words, meanings }, gap: [{ n, sentence, choices }] }.
+export const getWordRound = () => getJSON("/api/words/round");

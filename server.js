@@ -5,6 +5,7 @@ const path = require("node:path");
 const progress = require("./lib/progress");
 const kanji = require("./lib/kanji");
 const math = require("./lib/math");
+const story = require("./lib/story");
 
 const PORT = Number(process.env.PORT) || 8000;
 const HOST = process.env.HOST || "0.0.0.0";
@@ -12,6 +13,7 @@ const PUBLIC_DIR = path.join(__dirname, "public");
 const DATA_DIR = path.join(__dirname, "data");
 const QUESTIONS_FILE = path.join(DATA_DIR, "questions.json");
 const MATH_FILE = path.join(DATA_DIR, "math.json");
+const STORIES_FILE = path.join(DATA_DIR, "stories.json");
 // Content files served by GET /api/content/:name. Add a name here when its game is built.
 const CONTENT = new Set(["eva", "math"]);
 // Answer history lives outside the app folder so deploys never overwrite it.
@@ -44,6 +46,10 @@ function loadMath() {
   return JSON.parse(fs.readFileSync(MATH_FILE, "utf8"));
 }
 
+function loadStories() {
+  return JSON.parse(fs.readFileSync(STORIES_FILE, "utf8"));
+}
+
 function loadHistory() {
   let text;
   try { text = fs.readFileSync(HISTORY_FILE, "utf8"); } catch { return []; }
@@ -69,7 +75,8 @@ function readBody(req, limit = 4096) {
 }
 
 // Checkers decide whether an answer is right, one per game. Each returns { error } for a question or
-// choice it doesn't know, or { ok, fast?, chosen?, extra } where extra is added to the row.
+// choice it doesn't know, or { ok, fast?, chosen?, extra, reply?, starTries? } where extra is added to
+// the row and reply(attempt) to the response. They get the history too.
 const CHECKERS = {
   kanji({ n, chosen }) {
     const q = loadQuestions().find(x => x.n === n);
@@ -79,6 +86,14 @@ const CHECKERS = {
   },
   math(body) {
     return math.check(loadMath(), body);
+  },
+  story(body, rows) {
+    const content = loadStories();
+    return { ...story.checkStory(content, rows, body), starTries: content.rounds.starTries };
+  },
+  words(body, rows) {
+    const content = loadStories();
+    return { ...story.checkWords(content, rows, body), starTries: content.rounds.starTries };
   },
 };
 
@@ -93,11 +108,11 @@ async function recordAnswer(req, res) {
   const check = CHECKERS[game];
   if (!check) return sendJSON(res, 400, { error: "unknown game" });
   const ms = Number.isFinite(rawMs) && rawMs >= 0 ? Math.round(Math.min(rawMs, 3_600_000)) : null;
-  const result = check({ n, chosen: body?.chosen, ms, unit, mode });
+  const before = loadHistory();
+  const result = check({ n, chosen: body?.chosen, ms, unit, mode }, before);
   if (result.error) return sendJSON(res, 400, { error: result.error });
   const chosen = result.chosen ?? body.chosen;
 
-  const before = loadHistory();
   const attempt = progress.priorTries(before, { session, game, n }) + 1;
   // "Try it" shows the steps, so it always counts as a hint.
   const usedHint = hint === true || result.hint === true;
@@ -109,13 +124,18 @@ async function recordAnswer(req, res) {
     try: attempt,
     ms,
     hint: usedHint,
-    stars: progress.starsForAnswer({ ok: result.ok, attempt, hint: usedHint, fast: result.fast }),
+    stars: progress.starsForAnswer({ ok: result.ok, attempt, hint: usedHint, fast: result.fast, starTries: result.starTries }),
   };
   const bloomed = game === "kanji" && kanji.bloomedNow(before, row);
   const badge = game === "math" && math.badgeNow(loadMath(), before, row);
-  fs.appendFileSync(HISTORY_FILE, JSON.stringify(row) + "\n");
-  sendJSON(res, 201, { ok: row.ok, stars: row.stars, balance: progress.profile(before).stars + row.stars, try: attempt,
-    bloomed, fast: result.fast ?? null, badge });
+  // Finishing a story earns a bonus and may open the next story.
+  let finished = null;
+  const bonus = game === "story" ? story.finishNow(loadStories(), before, row) : null;
+  if (bonus) finished = { bonus: bonus.stars, opened: story.opensNext(loadStories(), before, row.story) };
+  fs.appendFileSync(HISTORY_FILE, JSON.stringify(row) + "\n" + (bonus ? JSON.stringify(bonus) + "\n" : ""));
+  sendJSON(res, 201, { ok: row.ok, stars: row.stars,
+    balance: progress.profile(before).stars + row.stars + (bonus ? bonus.stars : 0), try: attempt,
+    bloomed, fast: result.fast ?? null, badge, ...(result.reply ? result.reply(attempt) : {}), finished });
 }
 
 // POST /api/math/seen  { unit }: she watched a trick's lesson to the end.
@@ -182,6 +202,23 @@ const server = http.createServer(async (req, res) => {
       const questions = kanji.round(loadQuestions(), loadHistory(), spec);
       if (spec.kind === "level" && !questions.length) return sendJSON(res, 404, { error: "unknown level" });
       return sendJSON(res, 200, questions);
+    }
+
+    if (url.pathname === "/api/story") return sendJSON(res, 200, story.cottage(loadStories(), loadHistory()));
+
+    const storyPath = url.pathname.match(/^\/api\/story\/(\d+)$/);
+    if (storyPath) {
+      const content = loadStories();
+      const s = content.stories.find(x => x.id === Number(storyPath[1]));
+      if (!s) return sendJSON(res, 404, { error: "unknown story" });
+      if (!story.unlocked(content, loadHistory()).has(s.id)) return sendJSON(res, 403, { error: "story is locked" });
+      return sendJSON(res, 200, story.publicStory(s));
+    }
+
+    if (url.pathname === "/api/words/round") {
+      const round = story.wordRound(loadStories(), loadHistory());
+      if (!round) return sendJSON(res, 404, { error: "no words yet" });
+      return sendJSON(res, 200, round);
     }
 
     if (url.pathname === "/api/math") return sendJSON(res, 200, math.meadow(loadMath(), loadHistory(), { tz: tzOf(url) }));
