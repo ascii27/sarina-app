@@ -7,6 +7,7 @@
 // The server makes the problems, checks answers, and decides stars and badges.
 import { h, character, starCount, evaBubble, learnLayout, homeButton } from "./ui.js";
 import { getContent, getMath, getMathRound, getWarmup, postAnswer, postLessonSeen } from "./api.js";
+import { play as sound, cheer } from "./sound.js";
 import { picture } from "./math-pictures.js";
 
 const say = (template, vals) => template.replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? "");
@@ -128,13 +129,13 @@ export async function renderLesson(id, { eva: lines, refresh }) {
           h("span", { class: "label" }, lines.math.lessonTip),
           h("ol", {}, h("li", {}, "See it"), h("li", {}, "Try with hints"), h("li", {}, "Speedy tricks")))),
       h("footer", { class: "lesson-nav" },
-        h("button", { class: "btn", onclick: () => { if (i === 0) location.hash = `#/math/trick/${id}`; else { i--; draw(); } } }, "Back"),
+        h("button", { class: "btn", "data-sound": "page", onclick: () => { if (i === 0) location.hash = `#/math/trick/${id}`; else { i--; draw(); } } }, "Back"),
         last
           ? h("button", { class: "btn primary", onclick: async () => {
               await postLessonSeen(id).catch(() => {});
               location.hash = `#/math/trick/${id}/try`;
             } }, "Now you try")
-          : h("button", { class: "btn primary", onclick: () => { i++; draw(); } }, "Next"))));
+          : h("button", { class: "btn primary", "data-sound": "page", onclick: () => { i++; draw(); } }, "Next"))));
   }
   draw();
   return screen;
@@ -210,6 +211,7 @@ async function renderRound(ctx, { mode, unitId, load }) {
       const pad = KEYS.map(k => {
         const label = k === "Go" && done ? "Next" : k;
         return h("button", { class: `key ${k === "Go" ? "go" : k === "Clear" ? "clear" : ""}`, onclick: () => press(k),
+          "data-sound": /\d/.test(k) ? "none" : null,
           disabled: done && k !== "Go" ? true : null }, label);
       });
 
@@ -243,7 +245,7 @@ async function renderRound(ctx, { mode, unitId, load }) {
       if (k === "Go") return done ? next() : go();
       if (done) return;
       if (k === "Clear") input = "";
-      else if (input.length < 4) input = input === "0" ? k : input + k;
+      else if (input.length < 4) { input = input === "0" ? k : input + k; sound("key", k); }
       feedback = "";
       draw();
     }
@@ -255,9 +257,9 @@ async function renderRound(ctx, { mode, unitId, load }) {
       input = "";
       if (box !== final) {
         // A step box: checked here; only the answer goes to the server.
-        if (value === box.value) { box.state = "right"; boxMisses = 0; feedback = lines.boxYes; }
-        else if (++boxMisses < 2) { box.state = "missed"; feedback = lines.notQuiteSteps; }
-        else { box.state = "shown"; boxMisses = 0; feedback = say(lines.boxShown, { value: box.value }); }
+        if (value === box.value) { box.state = "right"; boxMisses = 0; feedback = lines.boxYes; sound("step"); }
+        else if (++boxMisses < 2) { box.state = "missed"; feedback = lines.notQuiteSteps; sound("miss"); }
+        else { box.state = "shown"; boxMisses = 0; feedback = say(lines.boxShown, { value: box.value }); sound("reveal"); }
         return draw();
       }
       busy = true;
@@ -280,6 +282,7 @@ async function renderRound(ctx, { mode, unitId, load }) {
         state.earned += res.stars;
         if (res.stars === 2) state.fastRight++;
         if (res.badge) state.badge = true;
+        cheer({ stars: res.stars, badge: res.badge });
         const stars = res.stars === 2 ? lines.fastStars : res.stars ? lines.oneStar : "";
         feedback = `${pickOne(lines.yes)} ${p.text} = ${answer}. ${stars}`.trim();
         if (res.badge) evaText = say(lines.badge, { name: u.name });
@@ -290,12 +293,14 @@ async function renderRound(ctx, { mode, unitId, load }) {
       }
       if (tries < 2) {
         final.state = "missed";
+        sound("miss");
         feedback = steps ? lines.notQuiteSteps : lines.notQuite;
         return draw();
       }
       // Second miss: show the answer and move on. It comes back in a later round.
       done = true;
       boxes.forEach(b => { if (b.state !== "right") b.state = "shown"; });
+      sound("reveal");
       feedback = say(lines.reveal, { answer });
       draw();
     }
@@ -310,6 +315,7 @@ async function renderRound(ctx, { mode, unitId, load }) {
   }
 
   function results() {
+    sound("done");
     const n = problems.length;
     const buttons = [];
     let head, line;

@@ -105,6 +105,8 @@ body[data-place="stable"] { --place-bg: var(--bg-stable); }
   position: absolute; left: 32px; right: 32px; top: 24px;
   display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;
 }
+.home .top-right { display: flex; align-items: center; gap: 14px; flex: none; }
+.sound-toggle { font-size: 19px; padding: 0 20px; }
 .home h1 { font: 800 40px/1.1 var(--font-display); }
 .home .top p { font-size: 19px; color: var(--ink-soft); margin-top: 2px; }
 

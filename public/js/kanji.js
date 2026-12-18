@@ -3,6 +3,7 @@
 // The server decides right or wrong, stars, flowers and the order of a round.
 import { h, character, starCount, evaBubble, learnLayout } from "./ui.js";
 import { getKanjiGarden, getKanjiRound, postAnswer } from "./api.js";
+import { play, cheer } from "./sound.js";
 
 // ---------- Small pieces ----------
 
@@ -178,7 +179,7 @@ export async function renderKanjiRound(which, ctx) {
 
     const tiles = choices.map(c => {
       const label = h("span", { class: "tag" });
-      const tile = h("button", { class: `choice ${isOkurigana(q) ? "long" : ""}`, lang: "ja", onclick: () => pick(c, tile, label) },
+      const tile = h("button", { class: `choice ${isOkurigana(q) ? "long" : ""}`, lang: "ja", "data-sound": "none", onclick: () => pick(c, tile, label) },
         h("span", { class: "k" }, c), label);
       return tile;
     });
@@ -202,6 +203,7 @@ export async function renderKanjiRound(which, ctx) {
       if (res.ok) {
         done = true;
         tile.classList.add("right"); label.textContent = "Yes!";
+        cheer({ stars: res.stars, bloomed: res.bloomed });
         tiles.forEach(t => { t.disabled = true; });
         card.replaceChildren(sentence(q, { fill: { text: q.answer, state: "right" } }));
         state.earned += res.stars;
@@ -214,6 +216,7 @@ export async function renderKanjiRound(which, ctx) {
       }
 
       tile.classList.add("missed"); tile.disabled = true; label.textContent = "Not quite";
+      play(tries < 2 ? "miss" : "reveal");
       if (tries < 2) {
         hintShown = true;
         hintBtn.remove();
@@ -266,6 +269,7 @@ export async function renderKanjiRound(which, ctx) {
   }
 
   function results() {
+    play("done");
     const right = state.results.filter(r => r.ok).length;
     const total = state.results.length;
     const pct = right / total;

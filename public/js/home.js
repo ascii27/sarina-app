@@ -1,5 +1,6 @@
 // Home: the unicorn world (design/screens/Main.dc.html).
-import { h, svg, character, starCount, evaBubble } from "./ui.js";
+import { h, svg, ICONS, character, starCount, evaBubble } from "./ui.js";
+import { soundOn, setSound } from "./sound.js";
 import { PLACES } from "./places.js";
 import { getMath } from "./api.js";
 
@@ -33,6 +34,22 @@ async function evaOffer(lines) {
   return [lines.warmupDone, lines.button, `#/${lines.buttonTo}`];
 }
 
+// Sound on or off, kept on this device. Turning it on plays a little chime so she hears it work.
+function soundToggle() {
+  const btn = h("button", { class: "btn sound-toggle", "data-sound": "none", onclick: () => {
+    setSound(!soundOn());
+    draw();
+  } });
+  const draw = () => {
+    const on = soundOn();
+    btn.setAttribute("aria-pressed", String(on));
+    btn.setAttribute("aria-label", on ? "Sound is on" : "Sound is off");
+    btn.replaceChildren(svg(on ? ICONS.soundOn : ICONS.soundOff), on ? "Sound on" : "Sound off");
+  };
+  draw();
+  return btn;
+}
+
 export async function renderHome({ me, eva }) {
   const [hello, button, href] = await evaOffer(eva.home);
   return h("div", { class: "screen home" },
@@ -45,7 +62,7 @@ export async function renderHome({ me, eva }) {
       h("div", {},
         h("h1", {}, greeting()),
         h("p", {}, "Your unicorn is ready. Where shall we go today?")),
-      starCount(me.stars)),
+      h("div", { class: "top-right" }, soundToggle(), starCount(me.stars))),
 
     character("eva", "eva", "Eva the helper robot"),
     evaBubble(hello, h("a", { class: "btn primary", href }, button)),
