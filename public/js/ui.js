@@ -9,7 +9,7 @@ export function h(tag, attrs = {}, ...children) {
     else if (k === "html") el.innerHTML = v;
     else el.setAttribute(k, v === true ? "" : v);
   }
-  for (const c of children.flat()) {
+  for (const c of children.flat(Infinity)) {
     if (c == null || c === false) continue;
     el.append(c instanceof Node ? c : document.createTextNode(String(c)));
   }
@@ -51,8 +51,8 @@ export function evaBubble(text, button) {
 }
 
 // The learning-screen layout from design/README.md: top bar, main card, side column with Eva.
-export function learnLayout({ place, title, right, main, side }) {
-  return h("div", { class: "screen learn" },
+export function learnLayout({ cls, place, title, right, main, side }) {
+  return h("div", { class: `screen learn ${cls || ""}` },
     h("header", { class: "topbar" },
       h("div", { class: "left" }, homeButton()),
       h("div", { class: "title" }, place ? h("small", {}, place) : null, h("h1", {}, title)),

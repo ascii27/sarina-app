@@ -5,6 +5,7 @@ import { h } from "./ui.js";
 import { renderHome } from "./home.js";
 import { renderPlace } from "./place.js";
 import { placeById } from "./places.js";
+import { renderKanjiMenu, renderKanjiRound } from "./kanji.js";
 
 const frame = document.getElementById("frame");
 const stage = document.getElementById("stage");
@@ -21,20 +22,29 @@ fit();
 let eva = null;
 const fallbackMe = { stars: 0, owned: [], outfit: [], unicornName: null };
 
-// Route → [place id for the background, render function]
+// Route → [place id for the background, render function]. A render function may be async.
+//   #/kanji/quiz          the kanji quiz menu (levels and flowers)
+//   #/kanji/quiz/<which>  a round: a level number, "missed" or "all"
 function route(hash) {
-  const [name] = hash.replace(/^#\/?/, "").split("/");
+  const [name, game, which] = hash.replace(/^#\/?/, "").split("/");
+  if (name === "kanji" && game === "quiz") {
+    return ["kanji", which ? ctx => renderKanjiRound(which, ctx) : renderKanjiMenu];
+  }
   const place = placeById(name);
   if (place) return [place.id, ctx => renderPlace(place, ctx)];
   return ["home", renderHome];
 }
 
+let showing = 0;
 async function show() {
+  const ticket = ++showing;
   const [placeId, render] = route(location.hash);
   if (placeId === "home" && location.hash !== "#/home") history.replaceState(null, "", "#/home");
   const me = await getMe().catch(() => fallbackMe);
+  const screen = await render({ me, eva, refresh: show });
+  if (ticket !== showing) return; // she moved on while this screen was loading
   document.body.dataset.place = placeId;
-  frame.replaceChildren(render({ me, eva }));
+  frame.replaceChildren(screen);
 }
 
 async function start() {
@@ -48,7 +58,7 @@ async function start() {
     return;
   }
   addEventListener("hashchange", show);
-  // Coming back to the app (or back from the kanji quiz) refreshes her star count.
+  // Coming back to the app refreshes her star count.
   addEventListener("pageshow", e => { if (e.persisted) show(); });
   show();
 }

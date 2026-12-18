@@ -40,7 +40,7 @@ Each place has its own background color so she always knows where she is.
 | Math Meadow: lesson | `screens/MakingTens.dc.html` | `--bg-math-lesson` lilac | `previews/making-tens.png` |
 | Math Meadow: drill | `screens/FactSprint.dc.html` | `--bg-math-drill` mint | `previews/speedy-facts.png` |
 | Story Cottage (English) | `screens/StoryTime.dc.html` | `--bg-story` pale blue | `previews/story-time.png` |
-| Kanji Garden | `screens/Kanji.dc.html` | `--bg-kanji` pale pink | `previews/kanji.png` |
+| Kanji Garden: kanji quiz | `screens/Kanji.dc.html` | `--bg-kanji` pale pink | `previews/kanji.png` |
 | Unicorn Stable (rewards) | `screens/Stable.dc.html` | `--bg-stable` lilac | `previews/star-shop.png` |
 
 ## Color
@@ -96,9 +96,9 @@ All drawings use the same style: flat fills, a thick ink outline, round shapes, 
 - **Math pictures:** ten-frames with dots. Purple dots for the first number, pink for the second, dashed circles for empty spaces.
 - **Stars:** 2 for a fast answer with no hint, 1 otherwise. Low pressure: no countdown clock on screen.
 - **Daily warm-up:** a short set (six facts in the design) offered by Eva on Home.
-- **Kanji:** trace the kanji on a grid, see its meaning and readings, then answer a reading question. A flower grows in her garden for each kanji learned.
+- **Kanji:** the sentence quiz from her school tests. The sentence is written top to bottom in the main card, with furigana and one blank: a highlighted box with its reading beside it (at level 5, the underlined reading, and she picks kanji plus okurigana). Four large choice tiles sit on the right, with Eva below them and the garden strip at the bottom. A miss turns the tile `--wrong` with "Not quite", and Eva gives the hint: the reading and a part of the kanji to look for. A second miss shows the answer ("This one") and moves on. A flower blooms for a kanji answered right on the first try 3 times in a row, and stays once it has bloomed. Empty spots are dashed circles. Kanji tracing was dropped (Dec 18, 2026).
 - **Stories:** a short story with a picture on top, one question at a time on the right, and the spelling words highlighted in the text.
 
 ## Placeholders in the design
 
-These are sample values, not decisions: the star counts, the shop items and prices, the "Rainbow Falls" milestone at 200 stars, the story, and the six-question warm-up length. Kanji tracing and stroke order are drawn but not designed in detail yet. The unicorn has no name yet.
+These are sample values, not decisions: the star counts, the shop items and prices, the "Rainbow Falls" milestone at 200 stars, the story, and the six-question warm-up length. The unicorn has no name yet. `previews/kanji.png` is a screenshot of the built quiz, not a canvas export.
