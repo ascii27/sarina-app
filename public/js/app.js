@@ -6,6 +6,7 @@ import { renderHome } from "./home.js";
 import { renderPlace } from "./place.js";
 import { placeById } from "./places.js";
 import { renderKanjiMenu, renderKanjiRound } from "./kanji.js";
+import { renderTrickList, renderTrickUnit, renderLesson, renderTry, renderSpeedy, renderWarmup } from "./math.js";
 
 const frame = document.getElementById("frame");
 const stage = document.getElementById("stage");
@@ -25,10 +26,23 @@ const fallbackMe = { stars: 0, owned: [], outfit: [], unicornName: null };
 // Route → [place id for the background, render function]. A render function may be async.
 //   #/kanji/quiz          the kanji quiz menu (levels and flowers)
 //   #/kanji/quiz/<which>  a round: a level number, "missed" or "all"
+//   #/math/tricks         the number tricks
+//   #/math/trick/<id>[/see|/try|/speedy]  one trick, or one of its three stages
+//   #/math/warmup         the daily warm-up
+// Math lessons and "try it" use the lilac lesson background; the rest of Math Meadow is mint.
 function route(hash) {
-  const [name, game, which] = hash.replace(/^#\/?/, "").split("/");
+  const [name, game, which, stage] = hash.replace(/^#\/?/, "").split("/");
   if (name === "kanji" && game === "quiz") {
     return ["kanji", which ? ctx => renderKanjiRound(which, ctx) : renderKanjiMenu];
+  }
+  if (name === "math" && game === "tricks") return ["math", renderTrickList];
+  if (name === "math" && game === "warmup") return ["math", renderWarmup];
+  if (name === "math" && game === "trick" && /^\d+$/.test(which)) {
+    const id = Number(which);
+    if (stage === "see") return ["math-lesson", ctx => renderLesson(id, ctx)];
+    if (stage === "try") return ["math-lesson", ctx => renderTry(id, ctx)];
+    if (stage === "speedy") return ["math", ctx => renderSpeedy(id, ctx)];
+    return ["math", ctx => renderTrickUnit(id, ctx)];
   }
   const place = placeById(name);
   if (place) return [place.id, ctx => renderPlace(place, ctx)];

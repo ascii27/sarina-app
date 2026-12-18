@@ -1,6 +1,7 @@
 // Home: the unicorn world (design/screens/Main.dc.html).
 import { h, svg, character, starCount, evaBubble } from "./ui.js";
 import { PLACES } from "./places.js";
+import { getMath } from "./api.js";
 
 function greeting(now = new Date()) {
   const hour = now.getHours();
@@ -22,8 +23,18 @@ const cloud = (left, top, width, height) =>
   h("div", { class: "cloud", "aria-hidden": "true",
     style: `left:${left}px;top:${top}px;width:${width}px;height:${height}px;border-radius:${height / 2}px` });
 
-export function renderHome({ me, eva }) {
-  const line = eva.home;
+// What Eva offers on Home: today's warm-up once she has learned a trick (the first trick before
+// that), and Kanji Garden once the warm-up is done.
+async function evaOffer(lines) {
+  const meadow = await getMath().catch(() => null);
+  if (!meadow) return [lines.hello, lines.button, `#/${lines.buttonTo}`];
+  if (!meadow.learned.length) return [lines.firstTrick, lines.firstTrickButton, "#/math/trick/1"];
+  if (!meadow.warmupDoneToday) return [lines.warmup, lines.warmupButton, "#/math/warmup"];
+  return [lines.warmupDone, lines.button, `#/${lines.buttonTo}`];
+}
+
+export async function renderHome({ me, eva }) {
+  const [hello, button, href] = await evaOffer(eva.home);
   return h("div", { class: "screen home" },
     cloud(90, 150, 150, 46), cloud(130, 128, 80, 50), cloud(700, 120, 120, 38),
     svg(RAINBOW, "rainbow"),
@@ -37,7 +48,7 @@ export function renderHome({ me, eva }) {
       starCount(me.stars)),
 
     character("eva", "eva", "Eva the helper robot"),
-    evaBubble(line.hello, h("a", { class: "btn primary", href: `#/${line.buttonTo}` }, line.button)),
+    evaBubble(hello, h("a", { class: "btn primary", href }, button)),
     character("unicorn", "unicorn", me.unicornName ? `${me.unicornName} the unicorn` : "Sarina's unicorn"),
     character("bunny", "bunny", "A bunny friend"),
 

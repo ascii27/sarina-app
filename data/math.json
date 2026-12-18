@@ -1,0 +1,125 @@
+{
+  "rounds": { "try": 8, "speedy": 10, "warmup": 6, "badgeFast": 8, "learnedAfter": 8 },
+  "units": [
+    {
+      "id": 1,
+      "trick": "make10",
+      "name": "Make 10",
+      "example": "8 + 6 = 8 + 2 + 4 = 14",
+      "rule": "one- or two-digit number ending in 6 to 9, plus a one-digit number that goes past the next ten",
+      "fastMs": 3000,
+      "tip": "When you see an 8 or a 9, think: how many more to make a ten?",
+      "lesson": [
+        { "equation": "8 + 6 = ?", "title": "8 is close to 10",
+          "body": "Look at the purple frame. Only 2 spaces are empty. 8 needs 2 more to make 10.",
+          "tip": "When you see an 8 or a 9, think: how many more to make 10?",
+          "picture": { "kind": "frames", "frames": [ { "cells": "PPPPPPPPGG", "label": "8" }, { "cells": "KKKKKK", "label": "6" } ], "ops": ["+"] } },
+        { "equation": "8 + 2 + 4 = ?", "title": "Take 2 from the 6",
+          "body": "Slide 2 pink dots into the purple frame. Now it is a full 10, and 4 dots are left.",
+          "tip": "We split the 6 into 2 and 4. Nothing is lost. The dots just moved.",
+          "picture": { "kind": "frames", "frames": [ { "cells": "PPPPPPPPKK", "label": "10" }, { "cells": "GGKKKK", "label": "4" } ], "ops": ["+"] } },
+        { "equation": "10 + 4 = 14", "title": "Adding to 10 is easy",
+          "body": "A full ten and 4 more make 14. So 8 + 6 = 14.",
+          "tip": "You made a ten! This works for 9 + 4, 7 + 5 and lots more.",
+          "picture": { "kind": "frames", "frames": [ { "cells": "PPPPPPPPKK", "label": "10" }, { "cells": "KKKK", "label": "4" } ], "ops": ["+"] } },
+        { "equation": "28 + 6 = 30 + 4 = 34", "title": "Bigger numbers too",
+          "body": "28 needs 2 more to make 30. Take 2 from the 6, and 4 is left. 30 + 4 = 34.",
+          "tip": "Look at the ones. How many more to make the next ten?",
+          "picture": { "kind": "blocks", "groups": [ { "rods": "PP", "cubes": "PPPPPPPPGG", "label": "28" }, { "cubes": "KKKKKK", "label": "6" } ], "ops": ["+"] } }
+      ],
+      "steps": [
+        { "line": "{a} + {b} = {a} + [need] + [rest]", "hint": "How many more does {a} need to make {ten}? Take that from the {b}." },
+        { "line": "= [ten] + {rest}", "hint": "{a} and {need} make a ten. What ten is it?" },
+        { "line": "= [answer]", "hint": "{ten} + {rest}. Adding to a ten is easy!" }
+      ]
+    },
+    {
+      "id": 2,
+      "trick": "leftToRight",
+      "name": "Add left to right",
+      "example": "34 + 17 = 40 + 11 = 51",
+      "rule": "two-digit + two-digit",
+      "fastMs": 6000,
+      "tip": "Add the tens first, then the ones, then put them together.",
+      "lesson": [
+        { "equation": "34 + 17 = ?", "title": "Tens and ones",
+          "body": "34 is 3 tens and 4 ones. 17 is 1 ten and 7 ones.",
+          "tip": "We read from left to right, so start with the big part: the tens.",
+          "picture": { "kind": "blocks", "groups": [ { "rods": "PPP", "cubes": "PPPP", "label": "34" }, { "rods": "K", "cubes": "KKKKKKK", "label": "17" } ], "ops": ["+"] } },
+        { "equation": "30 + 10 = 40", "title": "Add the tens first",
+          "body": "3 tens and 1 ten make 4 tens. That is 40.",
+          "tip": "Tens are easy to add. Just count the rods.",
+          "picture": { "kind": "blocks", "groups": [ { "rods": "PPPK", "label": "40" } ] } },
+        { "equation": "4 + 7 = 11", "title": "Then add the ones",
+          "body": "4 ones and 7 ones make 11 ones.",
+          "tip": "11 ones is 1 ten and 1 more.",
+          "picture": { "kind": "blocks", "groups": [ { "cubes": "PPPPKKKKKKK", "label": "11" } ] } },
+        { "equation": "40 + 11 = 51", "title": "Put them together",
+          "body": "40 and 11 make 51. So 34 + 17 = 51.",
+          "tip": "Tens, then ones, then together. You can do it all in your head!",
+          "picture": { "kind": "blocks", "groups": [ { "rods": "PPPKK", "cubes": "K", "label": "51" } ] } }
+      ],
+      "steps": [
+        { "line": "{at} + {bt} = [tens]", "hint": "Add the tens first: {at} and {bt}." },
+        { "line": "{ao} + {bo} = [ones]", "hint": "Now add the ones: {ao} and {bo}." },
+        { "line": "{tens} + {ones} = [answer]", "hint": "Put the tens and the ones together." }
+      ]
+    },
+    {
+      "id": 3,
+      "trick": "roundAdd",
+      "name": "Round and adjust: adding",
+      "example": "47 + 9 = 57 − 1 = 56",
+      "rule": "two-digit + a number ending in 8 or 9",
+      "fastMs": 6000,
+      "tip": "Adding 9? Add 10, then take 1 away.",
+      "lesson": [
+        { "equation": "47 + 9 = ?", "title": "9 is almost 10",
+          "body": "9 is just 1 less than 10. And adding 10 is easy!",
+          "tip": "Look for numbers that end in 9 or 8. They are almost a ten.",
+          "picture": { "kind": "blocks", "groups": [ { "rods": "PPPP", "cubes": "PPPPPPP", "label": "47" }, { "cubes": "KKKKKKKKK", "label": "9" } ], "ops": ["+"] } },
+        { "equation": "47 + 10 = 57", "title": "Add 10 instead",
+          "body": "Pretend the 9 is a 10. 47 + 10 = 57. But that is 1 too many.",
+          "tip": "Adding 10 just makes the tens go up by 1.",
+          "picture": { "kind": "blocks", "groups": [ { "rods": "PPPP", "cubes": "PPPPPPP", "label": "47" }, { "rods": "N", "label": "10" } ], "ops": ["+"] } },
+        { "equation": "57 − 1 = 56", "title": "Take the extra 1 away",
+          "body": "We added 1 extra, so take 1 away. 57 − 1 = 56. So 47 + 9 = 56.",
+          "tip": "Round up, then fix it. Adding 19? Add 20, then take 1 away.",
+          "picture": { "kind": "blocks", "groups": [ { "rods": "PPPPK", "cubes": "PPPPPPG", "label": "56" } ] } }
+      ],
+      "steps": [
+        { "line": "{b} is close to [R]", "hint": "What ten is {b} close to?" },
+        { "line": "{a} + {R} = [up]", "hint": "Add the ten. That is the easy part!" },
+        { "line": "{up} − {d} = [answer]", "hint": "We added {d} too many, so take {d} away." }
+      ]
+    },
+    {
+      "id": 4,
+      "trick": "roundSub",
+      "name": "Round and adjust: taking away",
+      "example": "63 − 29 = 63 − 30 + 1 = 34",
+      "rule": "two-digit − a smaller number ending in 8 or 9",
+      "fastMs": 7000,
+      "tip": "Taking away 29? Take away 30, then give 1 back.",
+      "lesson": [
+        { "equation": "63 − 29 = ?", "title": "29 is almost 30",
+          "body": "29 is just 1 less than 30. Taking away 30 is easy!",
+          "tip": "Look for numbers that end in 9 or 8.",
+          "picture": { "kind": "blocks", "groups": [ { "rods": "PPPPPP", "cubes": "PPP", "label": "63" } ] } },
+        { "equation": "63 − 30 = 33", "title": "Take away 30",
+          "body": "Take away 3 tens. 63 − 30 = 33. But we took away 1 too many.",
+          "tip": "Taking away tens just makes the tens go down.",
+          "picture": { "kind": "blocks", "groups": [ { "rods": "PPPGGG", "cubes": "PPP", "label": "33" } ] } },
+        { "equation": "33 + 1 = 34", "title": "Give 1 back",
+          "body": "We took 1 extra, so give 1 back. 33 + 1 = 34. So 63 − 29 = 34.",
+          "tip": "Took away too many? Give the extra back.",
+          "picture": { "kind": "blocks", "groups": [ { "rods": "PPP", "cubes": "PPPK", "label": "34" } ] } }
+      ],
+      "steps": [
+        { "line": "{b} is close to [R]", "hint": "What ten is {b} close to?" },
+        { "line": "{a} − {R} = [down]", "hint": "Take away the ten. That is the easy part!" },
+        { "line": "{down} + {d} = [answer]", "hint": "We took away {d} too many, so give {d} back." }
+      ]
+    }
+  ]
+}

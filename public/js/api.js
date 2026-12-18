@@ -19,7 +19,7 @@ export const getKanjiGarden = () => getJSON("/api/kanji");
 export const getKanjiRound = which => getJSON(`/api/kanji/round/${which}`);
 
 // Sends one answer. The server decides whether it is right and how many stars it earns.
-// Returns { ok, stars, balance, try, bloomed }.
+// Returns { ok, stars, balance, try, bloomed, fast, badge }.
 export async function postAnswer(body) {
   const r = await fetch("/api/answers", {
     method: "POST",
@@ -28,4 +28,26 @@ export async function postAnswer(body) {
   });
   if (!r.ok) throw new Error(`/api/answers ${r.status}`);
   return r.json();
+}
+
+// Her day starts at her own midnight: the server needs her time zone for "today".
+const tz = () => new Date().getTimezoneOffset();
+
+// Math Meadow: each trick with how far she got, badges, and whether today's warm-up is done.
+export const getMath = () => getJSON(`/api/math?tz=${tz()}`);
+
+// The problems for one round of a trick, with their steps: mode is "try" or "speedy".
+export const getMathRound = (unit, mode) => getJSON(`/api/math/round/${unit}/${mode}`);
+
+// Today's warm-up: 6 problems mixed from the tricks she has learned.
+export const getWarmup = () => getJSON("/api/math/warmup");
+
+// She watched a trick's lesson to the end.
+export async function postLessonSeen(unit) {
+  const r = await fetch("/api/math/seen", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ unit }),
+  });
+  if (!r.ok) throw new Error(`/api/math/seen ${r.status}`);
 }
