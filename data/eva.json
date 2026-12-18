@@ -1,0 +1,14 @@
+{
+  "home": {
+    "hello": "Hi Sarina! Shall we visit Kanji Garden today?",
+    "button": "Go to Kanji Garden",
+    "buttonTo": "kanji"
+  },
+  "places": {
+    "math": "Math Meadow is where we learn number tricks. They are almost ready!",
+    "kanji": "Let's find the kanji that fits each sentence. You can do it!",
+    "story": "Stories, word games and a spelling bee are on the way. I can't wait!",
+    "stable": "Your unicorn lives here. Soon you can spend your stars on treats!"
+  },
+  "comingSoon": "Coming soon"
+}

@@ -7,7 +7,7 @@ VM=sarina-app.exe.xyz
 DEST=kanji-quiz
 
 ssh "$VM" "mkdir -p ~/$DEST"
-scp -rq server.js package.json public data "$VM:~/$DEST/"
+scp -rq server.js package.json lib public data "$VM:~/$DEST/"
 scp -q kanji-quiz.service "$VM:/tmp/kanji-quiz.service"
 ssh "$VM" 'sudo mv /tmp/kanji-quiz.service /etc/systemd/system/kanji-quiz.service \
   && sudo systemctl daemon-reload \

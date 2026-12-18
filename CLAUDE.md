@@ -1,6 +1,6 @@
 # Sarina App
 
-A learning app made for Sarina, a 3rd grader: math, kanji and English, with drills, games, tricks and tips, and stars to earn. It should be visual, fun and cute, and it will keep growing over time. Today it is only a kanji quiz (漢字のまとめ).
+A learning app made for Sarina, a 3rd grader: math, kanji and English, with drills, games, tricks and tips, and stars to earn. It should be visual, fun and cute, and it will keep growing over time. It is a unicorn world: Home and four places (Math Meadow, Kanji Garden, Story Cottage, Unicorn Stable). The games are being built from the PRD (https://claude.ai/artifact/XH8DFpXFcNyqSHGvkiYAai), one Linear ticket at a time. Today only the kanji quiz works.
 
 - Notion (goals, history, idea backlog): https://app.notion.com/p/Sarina-App-43694d066c1a81b7892dd22f54273daf
 - Linear project "Sarina App" (P-ASC-9, team Ascii27): https://linear.app/ascii27/project/sarina-app-ab8eaf58eb38
@@ -10,8 +10,15 @@ A learning app made for Sarina, a 3rd grader: math, kanji and English, with dril
 ## Layout
 
 - `server.js`: a Node `http` server with **no dependencies**. Keep it that way unless there's a strong reason; there is no `npm install` or build step.
-- `public/index.html`: the whole frontend in one file (inline CSS and JS, no framework).
-- `data/questions.json`: the kanji questions. The server re-reads it on every request, so edits show up without a restart.
+- `lib/progress.js`: game rules over the history file: stars per answer, the star balance, her profile. Rules live on the server (or in `data/`), never only in screen code, so a later React Native client can reuse them.
+- `public/index.html`: the app shell. It loads plain ES modules from `public/js/` (no framework, no build) and `public/css/app.css`, which imports `public/css/tokens.css`.
+  - `js/app.js`: hash routing (`#/home`, `#/math`, `#/kanji`, `#/story`, `#/stable`) and scaling the 1180 x 820 frame to the screen.
+  - `js/ui.js`: shared pieces, including `learnLayout` (top bar, main card, side column with Eva).
+  - `js/places.js`: the four places and their games. `js/home.js` and `js/place.js` draw the screens.
+- `public/kanji.html`: the old kanji quiz, unchanged except for a button back to Kanji Garden. ASC-174 restyles it into the app.
+- `public/img/`: copies of `design/characters/*.svg`, plus the app icon (`icon.svg`, rendered to PNGs with `rsvg-convert`). `public/css/tokens.css` is a copy of `design/tokens.css`: change both together.
+- `public/manifest.webmanifest`: lets her add the app to the iPad's Home Screen.
+- `data/questions.json`: the kanji questions. `data/eva.json`: Eva's lines. The server re-reads data files on every request, so edits show up without a restart.
 - `deploy.sh` and `kanji-quiz.service`: deploy to the exe.dev VM, which runs a systemd service.
 - `design/`: the design styles for the app (style guide, tokens, characters, screen designs). Reference material, not served by the app. See Design below.
 
@@ -27,8 +34,10 @@ There are no tests or linter yet. To check a change, run the server and use the 
 ## API
 
 - `GET /api/questions[?level=N]`: the question list.
-- `POST /api/answers` `{ session, label, n, chosen }`: the **server** decides whether the answer is right; it rejects unknown questions and choices.
-- `GET /api/stats`: tallies per question and the 30 most recent sessions.
+- `POST /api/answers` `{ game?, session, label, n, chosen, ms?, hint? }`: the **server** decides whether the answer is right and how many stars it earns (2 for right on the first try with no hint, 1 for any other right answer). `game` defaults to `kanji`; only `kanji` is accepted until the other games are built. Returns `{ ok, stars, balance }`.
+- `GET /api/me`: her star balance (worked out from history, never stored), owned treats, outfit and unicorn name.
+- `GET /api/content/:name`: a content file from `data/` (only names listed in `CONTENT` in `server.js`).
+- `GET /api/stats`: kanji tallies per question and the 30 most recent kanji sessions.
 - `GET /healthz`: returns `ok`.
 
 ## Question format
@@ -44,7 +53,7 @@ There are no tests or linter yet. To check a change, run the server and use the 
 
 ## Data
 
-Answer history is an append-only JSONL file. Its path is `HISTORY_FILE`: `/home/exedev/kanji-quiz-data/history.jsonl` on the VM, `var/history.jsonl` locally (gitignored). It lives outside the app folder so deploys never overwrite it. Don't delete or rewrite it: it is Sarina's progress record.
+Answer history is an append-only JSONL file. Answer rows carry `game`, `try`, `ms`, `hint` and `stars`; rows from before the unicorn world have none of these and count as kanji answers worth 2 stars when right. Purchases and unicorn changes will be rows in the same file (see `lib/progress.js`). Its path is `HISTORY_FILE`: `/home/exedev/kanji-quiz-data/history.jsonl` on the VM, `var/history.jsonl` locally (gitignored). It lives outside the app folder so deploys never overwrite it. Don't delete or rewrite it: it is Sarina's progress record.
 
 ## Design
 
@@ -66,7 +75,7 @@ The short version:
 - Eva the robot is the helper on every learning screen. Her hints teach the strategy, not the answer, and she never says "wrong".
 - Stars are the reward and are spent on the unicorn in the Stable.
 
-The current kanji quiz in `public/index.html` predates this design and has not been restyled yet.
+The kanji quiz in `public/kanji.html` predates this design and has not been restyled yet (ASC-174).
 
 ## Working conventions
 

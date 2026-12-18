@@ -71,6 +71,7 @@ Each place has its own background color so she always knows where she is.
   2. **Main card:** the task, big, on the left.
   3. **Side column:** Eva with a speech bubble, plus answers or the number pad.
 - Home is a scene, not a menu: sky, rainbow, two hills, the unicorn in the middle, and the four places as cards along the bottom.
+- **Place menus** (what a place card opens) use the learning-screen layout on the place's background: "Pick a game" with one tile per game in the main card, a small sky-and-hill scene at the bottom of the card (the bunny, or the unicorn in the Stable), and Eva on the right. A game that isn't built yet shows a "Coming soon" chip on a `--locked` tile. Math Meadow's menu uses `--bg-math-drill` (mint, a meadow).
 
 ## Characters
 
