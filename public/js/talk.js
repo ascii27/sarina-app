@@ -84,4 +84,5 @@ export function talkingEva(getText, cls = "eva") {
 }
 
 globalThis.speechSynthesis?.addEventListener?.("voiceschanged", () => { voice = pickVoice(); });
-globalThis.addEventListener?.("hashchange", () => stopTalking());
+// Only when Eva is the one talking: other screens (the Spelling bee) use the same voice.
+globalThis.addEventListener?.("hashchange", () => { if (current) stopTalking(); });
