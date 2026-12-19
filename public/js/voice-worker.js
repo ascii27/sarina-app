@@ -34,11 +34,9 @@ async function load(v) {
   voice = v || voice;
   const t0 = performance.now();
   postMessage({ type: "stage", stage: "import" });
-  const { KokoroTTS, env } = await import(KOKORO);
-  // One WASM thread, no extra proxy worker: Safari isn't cross-origin isolated, and this is the
-  // plainest path that runs everywhere.
-  const wasm = env?.backends?.onnx?.wasm;
-  if (wasm) { wasm.numThreads = 1; wasm.proxy = false; }
+  const { KokoroTTS } = await import(KOKORO);
+  // The ONNX runtime picks its own thread count: 1 unless the page is cross-origin isolated (the server
+  // sends COOP and COEP for that), then up to 4 (half the cores).
   postMessage({ type: "stage", stage: "model" });
   const files = new Map();
   tts = await KokoroTTS.from_pretrained(MODEL, {

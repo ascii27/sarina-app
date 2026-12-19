@@ -666,6 +666,10 @@ button.chip-word { cursor: pointer; }
 .spell-word.missed { border-style: dashed; }
 .spell-word .tag { margin-left: auto; font: 800 var(--text-label)/1 var(--font-body); }
 .spell-word.talking, .listen.talking { background: var(--tint-purple); }
+/* A word whose clip is still being made: a dashed speaker, and a soft pulse while she waits for it. */
+.spell-word.waiting svg, .listen.waiting svg { opacity: .45; }
+.spell-word.waiting.talking, .listen.waiting.talking { animation: voice-wait 1.2s ease-in-out infinite; }
+@keyframes voice-wait { 0%, 100% { transform: scale(1); } 50% { transform: scale(.96); } }
 .spell-word:active, .listen:active, .tile:active:not(:disabled), .kkey:active { transform: scale(.97); }
 .spell-go { display: flex; gap: 14px; }
 

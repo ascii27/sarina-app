@@ -5,7 +5,7 @@
 import { h, svg, ICONS, character, starCount, evaBubble, learnLayout } from "./ui.js";
 import { getSpelling, getSpellingList, getSpellingRound, postAnswer } from "./api.js";
 import { play, cheer } from "./sound.js";
-import { setVoice, prepare, speak, stop, unlock, useIpadVoice, voiceState, onVoiceChange } from "./voice.js";
+import { setVoice, prepare, speak, stop, unlock, useIpadVoice, voiceState, onVoiceChange, clipReady } from "./voice.js";
 
 const say = (template, vals) => template.replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? "");
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
@@ -57,7 +57,27 @@ function draw(el, s) {
     el.replaceChildren();
   }
 }
-onVoiceChange(s => document.querySelectorAll(".voice-status").forEach(el => draw(el, s)));
+// Words whose clip isn't made yet look "getting ready" (elements with data-say).
+function drawWaiting(s = voiceState()) {
+  document.querySelectorAll("[data-say]").forEach(el =>
+    el.classList.toggle("waiting", s.engine === "kokoro" && !clipReady(el.dataset.say)));
+}
+onVoiceChange(s => {
+  document.querySelectorAll(".voice-status").forEach(el => draw(el, s));
+  drawWaiting(s);
+});
+
+// Eva says a word. While its clip is still being made, the button pulses and says so.
+async function sayIt(el, text, waitLabel) {
+  unlock();
+  const label = el.querySelector(".label");
+  const waiting = voiceState().engine === "kokoro" && !clipReady(text);
+  el.classList.add("talking");
+  if (waiting && label && waitLabel) { label.dataset.was ??= label.textContent; label.textContent = waitLabel; }
+  await speak(text);
+  el.classList.remove("talking");
+  if (label?.dataset.was) { label.textContent = label.dataset.was; delete label.dataset.was; }
+}
 
 // ---------- The lists ----------
 
@@ -109,6 +129,7 @@ export async function renderSpellMenu({ me, eva, refresh }) {
     eva_();
   }
   drawTab();
+  prewarm(menu);
 
   const learned = menu.lists.filter(l => l.learned).length;
   return learnLayout({
@@ -123,6 +144,15 @@ export async function renderSpellMenu({ me, eva, refresh }) {
   });
 }
 
+// Get the voice ready on the lists screen, before she picks: the model, and the clips for the list she
+// is most likely to open next (the first open list she hasn't learned).
+async function prewarm(menu) {
+  const next = menu.lists.find(l => l.unlocked && !l.learned && l.grade === 2) ||
+    menu.lists.find(l => l.unlocked && !l.learned);
+  if (!next) return;
+  try { prepare((await getSpellingList(next.id)).words.map(w => w.say)); } catch { /* it is made later */ }
+}
+
 // ---------- One list: hear the words, then practise or take the test ----------
 
 export async function renderSpellList(id, { me, eva, refresh }) {
@@ -135,15 +165,17 @@ export async function renderSpellList(id, { me, eva, refresh }) {
   setVoice(list.voice);
   prepare(list.words.map(w => w.say));
 
+  const bubble = evaBubble(list.learned ? lines.listLearned : lines.list);
+  const evaSay = text => bubble.querySelector("p").replaceChildren(h("strong", {}, "Eva: "), text);
   const words = list.words.map(w => {
-    const el = h("button", { class: `spell-word ${w.missed ? "missed" : ""}`, "data-sound": "none", onclick: async () => {
-      unlock();
-      el.classList.add("talking");
-      await speak(w.say);
-      el.classList.remove("talking");
+    const el = h("button", { class: `spell-word ${w.missed ? "missed" : ""}`, "data-sound": "none", "data-say": w.say, onclick: async () => {
+      if (voiceState().engine === "kokoro" && !clipReady(w.say)) evaSay(say(lines.wordWait, { word: w.word }));
+      await sayIt(el, w.say);
+      evaSay(list.learned ? lines.listLearned : lines.list);
     } }, svg(ICONS.soundOn), h("span", {}, w.word), w.missed ? h("span", { class: "tag" }, "practise") : null);
     return el;
   });
+  setTimeout(drawWaiting, 0);
 
   return learnLayout({
     cls: "spell-list",
@@ -161,7 +193,7 @@ export async function renderSpellList(id, { me, eva, refresh }) {
     ],
     side: [
       voiceStatus(),
-      evaBubble(list.learned ? lines.listLearned : lines.list),
+      bubble,
       evaPic(),
     ],
   });
@@ -195,14 +227,9 @@ export async function renderSpellRound(id, mode, ctx) {
     const eva_ = evaRow(idx === 0 ? (test ? lines.testStart : lines.practiceStart) : lines.listen);
 
     // Listen: the word and its sentence. "Say it again" plays it once more.
-    const listenBtn = h("button", { class: "listen", "data-sound": "none", "aria-label": "Say it again", onclick: () => listen() },
-      svg(ICONS.soundOn), h("span", {}, "Say it again"));
-    async function listen() {
-      unlock();
-      listenBtn.classList.add("talking");
-      await speak(item.say);
-      listenBtn.classList.remove("talking");
-    }
+    const listenBtn = h("button", { class: "listen", "data-sound": "none", "data-say": item.say, "aria-label": "Say it again", onclick: () => listen() },
+      svg(ICONS.soundOn), h("span", { class: "label" }, "Say it again"));
+    const listen = () => sayIt(listenBtn, item.say, lines.listenWait);
     const [before, after] = item.gap.split("___");
     const sentence = h("p", { class: "spell-sentence" }, before, h("span", { class: "gap-box small", "aria-label": "the word" }), after);
 
@@ -395,6 +422,7 @@ export async function renderSpellRound(id, mode, ctx) {
     }
 
     drawSlots();
+    setTimeout(drawWaiting, 0);
     // Say the word as soon as the screen is up.
     setTimeout(listen, 250);
 

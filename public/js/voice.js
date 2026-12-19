@@ -20,7 +20,8 @@ const LOAD_TIMEOUT = 180_000;
 const STALL_TIMEOUT = 40_000;
 const CLIP_TIMEOUT = 25_000;
 
-const state = { engine: "kokoro", phase: "idle", progress: 0 };
+// `made` counts clips that are ready, so screens can redraw which words can be heard right away.
+const state = { engine: "kokoro", phase: "idle", progress: 0, made: 0 };
 const listeners = new Set();
 const set = patch => { Object.assign(state, patch); for (const fn of listeners) fn({ ...state }); };
 
@@ -31,15 +32,19 @@ let voice = "af_heart";
 export function setVoice(name) { if (name && name !== voice) { voice = name; clips.clear(); } }
 
 // ---------- How it went on this device (logged by the server, for measuring on the iPad) ----------
-const stats = { sent: false, loadMs: null };
+const stats = { loadMs: null, times: [] };
+const device = () => ({ isolated: Boolean(globalThis.crossOriginIsolated), cores: navigator.hardwareConcurrency || null });
 function report(body) {
   fetch("/api/voice/stats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
     .catch(() => {});
 }
 
 // ---------- Clips: memory, then the Cache API, then the worker ----------
-const clips = new Map(); // key -> { text, promise, resolve, blob }
+const clips = new Map(); // key -> { text, promise, resolve, blob, batch, order }
+// Clips waiting for the worker. The newest prepare() goes first (the screen she is on now), in its own
+// order; speak() jumps ahead of everything.
 const queue = [];
+let batch = 0;
 let worker = null, busy = null, loadTimer = null, stallTimer = null, stage = "start", nextId = 1;
 
 // Restarted on every message from the worker while the model loads.
@@ -69,8 +74,11 @@ function entryFor(text) {
   let e = clips.get(key);
   if (e) return e;
   let resolve;
-  e = { text, id: nextId++, promise: new Promise(r => { resolve = r; }), blob: null };
-  e.resolve = blob => { e.blob = blob; resolve(blob); };
+  e = { text, id: nextId++, promise: new Promise(r => { resolve = r; }), blob: null, batch, order: 0 };
+  e.resolve = blob => {
+    e.blob = blob; resolve(blob);
+    if (blob) set({ made: state.made + 1 });
+  };
   clips.set(key, e);
   fromCache(text).then(blob => {
     if (blob) e.resolve(blob);
@@ -100,7 +108,11 @@ function startWorker() {
         const blob = new Blob([data.wav], { type: "audio/wav" });
         e.resolve(blob);
         toCache(e.text, blob);
-        if (!stats.sent) { stats.sent = true; report({ engine: "kokoro", loadMs: stats.loadMs, genMs: data.ms }); }
+        // Report the first clip (with warm-up), then the average of the next three.
+        stats.times.push(data.ms);
+        const t = stats.times;
+        if (t.length === 1) report({ engine: "kokoro", loadMs: stats.loadMs, genMs: t[0], clips: 1, ...device() });
+        if (t.length === 4) report({ engine: "kokoro", loadMs: stats.loadMs, genMs: (t[1] + t[2] + t[3]) / 3, clips: 4, ...device() });
       }
       pump();
     } else if (data.type === "error") {
@@ -120,7 +132,12 @@ function pump() {
   if (!queue.length) return;
   if (!worker) { startWorker(); return; }
   if (state.phase !== "ready" || busy) return;
-  busy = queue.shift();
+  let best = 0;
+  queue.forEach((e, i) => {
+    const b = queue[best];
+    if (e.batch > b.batch || (e.batch === b.batch && e.order < b.order)) best = i;
+  });
+  busy = queue.splice(best, 1)[0];
   worker.postMessage({ type: "say", id: busy.id, text: busy.text });
 }
 
@@ -132,16 +149,20 @@ function fail(err) {
   worker?.terminate(); worker = null;
   busy?.resolve(null); busy = null;
   pump();
-  report({ engine: "ipad", error: String(err?.message || err) });
+  report({ engine: "ipad", error: String(err?.message || err), ...device() });
 }
 
 export function useIpadVoice() { fail(new Error("chose the iPad voice")); }
 
-// Make clips in the background, in this order.
+// Make clips in the background, in this order, ahead of anything prepared before.
 export function prepare(texts) {
   if (state.engine === "ipad") return;
-  for (const t of texts) entryFor(t);
+  batch++;
+  texts.forEach((t, i) => Object.assign(entryFor(t), { batch, order: i }));
 }
+
+// Is this clip made already (so it plays at once)?
+export const clipReady = text => Boolean(clips.get(keyOf(text))?.blob);
 
 // ---------- Playing ----------
 let player = null;
@@ -219,8 +240,7 @@ export async function speak(text) {
     return blob ? playBlob(blob, ticket) : speakIpad(text, ticket);
   }
   const e = entryFor(text);
-  const at = queue.indexOf(e);
-  if (at > 0) { queue.splice(at, 1); queue.unshift(e); }
+  Object.assign(e, { batch: ++batch, order: 0 });
   let blob = e.blob;
   if (!blob) {
     // While the model loads, wait (Eva shows "getting my voice ready"); a clip that's slow to make

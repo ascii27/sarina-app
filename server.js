@@ -33,8 +33,13 @@ const TYPES = {
   ".webmanifest": "application/manifest+json; charset=utf-8",
 };
 
+// Cross-origin isolation (COOP + COEP) lets Eva's voice run on several threads (SharedArrayBuffer).
+// Everything the app loads from other sites must then allow it: Google Fonts and jsDelivr send
+// Cross-Origin-Resource-Policy, and Hugging Face answers with CORS.
+const ISOLATION = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp" };
+
 function send(res, status, body, type = "text/plain; charset=utf-8") {
-  res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-cache" });
+  res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-cache", ...ISOLATION });
   res.end(body);
 }
 const sendJSON = (res, status, obj) => send(res, status, JSON.stringify(obj), TYPES[".json"]);
@@ -164,7 +169,7 @@ async function recordLesson(req, res) {
   sendJSON(res, 201, { ok: true });
 }
 
-// POST /api/voice/stats  { engine, loadMs?, genMs?, cached?, error? }: how Eva's voice did on her
+// POST /api/voice/stats  { engine, loadMs?, genMs?, clips?, error?, isolated?, cores? }: how Eva's voice did on her
 // device (Kokoro or the iPad's own voice, and how long it took). Only logged, never stored in history.
 async function voiceStats(req, res) {
   let body;
@@ -172,8 +177,9 @@ async function voiceStats(req, res) {
   const num = v => Number.isFinite(v) ? Math.round(v) : null;
   const clean = {
     engine: ["kokoro", "ipad"].includes(body?.engine) ? body.engine : "unknown",
-    loadMs: num(body?.loadMs), genMs: num(body?.genMs), cached: num(body?.cached),
+    loadMs: num(body?.loadMs), genMs: num(body?.genMs), clips: num(body?.clips),
     error: typeof body?.error === "string" ? body.error.slice(0, 120) : null,
+    isolated: typeof body?.isolated === "boolean" ? body.isolated : null, cores: num(body?.cores),
     ua: String(req.headers["user-agent"] || "").slice(0, 120),
   };
   console.log(`voice ${JSON.stringify(clean)}`);

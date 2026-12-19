@@ -127,6 +127,8 @@
     "ipadButton": "Use the iPad voice",
     "ipad": "I'm using the iPad's voice today.",
     "listen": "Listen, then spell the word.",
+    "wordWait": "Getting “{word}” ready… I'll say it in a moment!",
+    "listenWait": "Getting it ready…",
     "practiceStart": "Listen, then tap the letters to spell the word.",
     "testStart": "Listen, then type the word. You get one try, and no hints in a test.",
     "hint": "It starts with “{letter}”.",
