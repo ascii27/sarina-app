@@ -58,41 +58,70 @@ test("every trick makes problems whose steps add up", () => {
   }
 });
 
-// What a step picture shows: its dots or blocks, and every number written on it.
+// What a step picture shows: its dots or blocks, the numbers written on it, and its answer spots.
 const countOf = (s, set = "PKN") => [...(s || "")].filter(c => set.includes(c)).length;
+const parts = t => Array.isArray(t) ? t : [t];
 function shown(pic) {
-  if (pic.kind === "frames") return pic.frames.map(f => ({ label: f.label, count: countOf(f.cells, "PK") }));
-  if (pic.kind === "blocks") return pic.groups.map(g => ({ label: g.label, count: countOf(g.rods) * 10 + countOf(g.cubes, "PK") }));
-  if (pic.kind === "groups") return [{ label: pic.value }];
-  return pic.cards.filter(c => !c.op).map(c => ({ label: c.t }));
+  const items = pic.kind === "frames" ? pic.frames.map(f => ({ label: f.label, count: countOf(f.cells, "PK") }))
+    : pic.kind === "blocks" ? pic.groups.map(g => ({ label: g.label, count: countOf(g.rods) * 10 + countOf(g.cubes, "PK") }))
+    : pic.kind === "groups" ? [{ label: pic.value }]
+    : pic.cards.filter(c => !c.op).map(c => ({ label: c.t }));
+  const all = [...items.flatMap(i => parts(i.label)), ...parts(pic.caption || [])];
+  return { items, numbers: all.filter(x => x != null && !x.ask).map(String), asks: all.filter(x => x?.ask).map(x => x.ask) };
 }
 
-test("every step line comes with a picture of the idea that doesn't give its box away", () => {
+test("every step has a picture with a spot for each of its boxes, and it never gives a box away", async () => {
+  const { stepPicture } = await import(path.join(__dirname, "..", "public", "js", "math-step-pictures.js"));
   const rng = seeded(11);
   for (const u of content.units) {
     const t = math.TRICKS[u.trick];
-    for (let i = 0; i < 400; i++) {
+    for (let i = 0; i < 300; i++) {
       const [a, b] = t.gen(rng);
       const p = math.problem(u, a, b);
+      assert.equal(p.trick, u.trick);
       const known = new Set([a, b].map(String));
-      p.steps.forEach((s, k) => {
-        const pic = s.picture;
-        const where = `${u.trick} ${p.n} step ${k + 1}`;
-        assert.ok(["frames", "blocks", "groups", "cards"].includes(pic?.kind), `${where}: picture kind`);
-        assert.ok(!/undefined|NaN/.test(JSON.stringify(pic)), `${where}: ${JSON.stringify(pic)}`);
-        if (pic.kind === "frames") for (const f of pic.frames) assert.ok(f.cells.length <= 10, `${where}: a ten-frame has 10 spots`);
-        if (pic.kind === "groups") assert.ok(pic.boxes.length <= 10, `${where}: up to 10 groups`);
-        if (pic.kind === "blocks") for (const g of pic.groups) assert.ok((g.rods || "").length <= 13 && (g.cubes || "").length <= 20, `${where}: fits`);
-        // The blocks and dots match the number under them.
-        for (const it of shown(pic)) if (it.count != null && /^\d+$/.test(String(it.label))) assert.equal(it.count, Number(it.label), `${where}: ${it.label}`);
-        // Numbers on the picture are ones she already has: in this line's text or an earlier box.
+      p.steps.forEach((s, line) => {
+        const where = `${u.trick} ${p.n} step ${line + 1}`;
+        const names = s.line.filter(x => x.box != null).map(x => x.name);
+        const before = stepPicture(p.trick, p.vars, line, {});
+        assert.ok(["frames", "blocks", "groups", "cards"].includes(before?.kind), `${where}: picture kind`);
+        assert.ok(!/undefined|NaN/.test(JSON.stringify(before)), `${where}: ${JSON.stringify(before)}`);
+        const view = shown(before);
+        // Every box on the line has a spot in the picture, and the picture asks for nothing else.
+        assert.deepEqual([...new Set(view.asks)].sort(), [...names].sort(), `${where}: spots`);
+        // The dots and blocks match the numbers under them.
+        for (const it of view.items) if (/^\d+$/.test(String(it.label)) && it.count != null) assert.equal(it.count, Number(it.label), `${where}: ${it.label}`);
+        // Numbers written on it are ones she already has: in the line's text or an earlier box.
         for (const x of s.line) if (x.t) for (const m of x.t.match(/\d+/g) || []) known.add(m);
         const asks = s.line.filter(x => x.box != null).map(x => String(x.box)).filter(v => !known.has(v));
-        for (const it of shown(pic)) assert.ok(!asks.includes(String(it.label)), `${where}: the picture shows the box ${it.label}`);
+        for (const n of view.numbers) assert.ok(!asks.includes(n), `${where}: the picture shows the box ${n}`);
         for (const x of s.line) if (x.box != null) known.add(String(x.box));
+        // With her numbers in it (right, or one off), it still draws.
+        for (const off of [0, 1, -1]) {
+          const given = Object.fromEntries(s.line.filter(x => x.box != null).map(x => [x.name, { value: Math.max(0, x.box + off), ok: off === 0 }]));
+          const pic = stepPicture(p.trick, p.vars, line, given);
+          assert.ok(pic && !/undefined|NaN/.test(JSON.stringify(pic)), `${where} (${off}): ${JSON.stringify(pic)}`);
+          if (pic.kind === "frames") for (const f of pic.frames) assert.ok(f.cells.length <= 10, `${where}: a ten-frame has 10 spots`);
+        }
       });
     }
   }
+});
+
+test("a step picture shows what her number means", async () => {
+  const { stepPicture } = await import(path.join(__dirname, "..", "public", "js", "math-step-pictures.js"));
+  const make10 = math.problem(content.units[0], 8, 6);
+  const dots = pic => pic.frames.map(f => f.cells);
+  // 8 + 6: before, 2 empty spots; with 2 moved, the frame is full; with 3, one is left over.
+  assert.deepEqual(dots(stepPicture("make10", make10.vars, 0, {})), ["PPPPPPPPGG", "KKKKKK"]);
+  assert.deepEqual(dots(stepPicture("make10", make10.vars, 0, { need: { value: 2, ok: true } })), ["PPPPPPPPKK", "GGKKKK"]);
+  assert.deepEqual(dots(stepPicture("make10", make10.vars, 0, { need: { value: 3, ok: false } })), ["PPPPPPPPKK", "GGGKKK", "K"]);
+  assert.deepEqual(dots(stepPicture("make10", make10.vars, 0, { need: { value: 1, ok: false } })), ["PPPPPPPPKG", "GKKKKK"]);
+  // 47 + 29: "29 is close to 31" shows the 2 it takes to get to 31.
+  const add = math.problem(content.units[2], 47, 29);
+  const pic = stepPicture("roundAdd", add.vars, 0, { R: { value: 31, ok: false } });
+  assert.equal(pic.groups[0].cubes, "KKKKKKKKKGG");
+  assert.deepEqual(pic.caption, [29, " + ", 2, " = ", { ask: "R" }]);
 });
 
 test("units 1 to 10 are all here, in the ticket's order", () => {

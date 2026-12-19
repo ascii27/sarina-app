@@ -6,6 +6,8 @@
 //   groups  equal groups of a number    { boxes: "PPPPPPPPPG", value: "23", label }
 //   cards   big number cards            { cards: [{ t: "2" }, { t: "7", hl: true, note: "2 + 5" }] }
 // Letters: P purple, K pink, G dashed (empty or taken away), "." nothing.
+// Step pictures (math-step-pictures.js) also use answer spots: a label, a card's `t` or the
+// `caption` under the picture can hold { ask: "<box name>" }, drawn from `given` (what she typed).
 // A rod letter N is a pink ten with its top cube dashed (9 pretending to be 10).
 import { h } from "./ui.js";
 
@@ -19,18 +21,30 @@ function fromSvg(markup, cls, label) {
   return el;
 }
 
+// What she typed into a box, shown where the picture asks for it: "?" until then, green when right,
+// pink when not quite.
+let GIVEN = {};
+function spot(name) {
+  const g = GIVEN[name];
+  return h("span", { class: `ask ${g ? (g.ok ? "right" : "missed") : "empty"}` }, g ? g.value : "?");
+}
+const text = t => Array.isArray(t) ? t.map(p => p && p.ask ? spot(p.ask) : String(p)) : t != null && t.ask ? spot(t.ask) : t;
+const labelEl = label => label != null ? h("span", { class: "pic-label" }, text(label)) : null;
+
 const op = o => h("span", { class: "pic-op", "aria-hidden": "true" }, o);
 const withOps = (items, ops = []) => items.flatMap((it, i) => i ? [ops[i - 1] ? op(ops[i - 1]) : null, it] : [it]);
 const count = (s, set) => [...(s || "")].filter(c => set.includes(c)).length;
 
 // ---------- Ten-frames ----------
 
-function frame({ cells, label }, i) {
-  const list = [...cells.padEnd(10, ".")].slice(0, 10);
+// `loose`: just the dots, no empty spots (the dots that don't fit in a step picture).
+function frame({ cells, label, loose }, i) {
+  const list = loose ? [...cells].slice(0, 10) : [...cells.padEnd(10, ".")].slice(0, 10);
   return h("div", { class: "pic-item" },
-    h("div", { class: `ten-frame ${i ? "second" : ""}`, role: "img", "aria-label": `${count(cells, "PK")} dots` },
+    h("div", { class: `ten-frame ${i ? "second" : ""} ${loose ? "loose" : ""}`, role: "img", "aria-label": `${count(cells, "PK")} dots`,
+      style: loose ? `grid-template-columns:repeat(${Math.min(5, list.length)}, 56px)` : null },
       list.map(c => h("span", { class: `dot ${c === "P" ? "p" : c === "K" ? "k" : c === "G" ? "g" : "none"}` }))),
-    label != null ? h("span", { class: "pic-label" }, label) : null);
+    labelEl(label));
 }
 
 // ---------- Base-ten blocks: tens rods and ones cubes ----------
@@ -66,7 +80,8 @@ function blocks({ rods = "", cubes = "", label }) {
   const rodsW = r.length ? r.length * (U + GAP) - GAP : 0;
   const cubesW = cols ? cols * (U + 4) - 4 : 0;
   const width = rodsW + (rodsW && cubesW ? GAP * 2 : 0) + cubesW + 3;
-  const height = U * 10 + 3;
+  // As tall as a ten rod, or just the cubes when there are no rods.
+  const height = r.length ? U * 10 + 3 : Math.min(5, c.length) * (U + 4) - 4 + 3;
   let body = r.map((k, i) => rodSvg(k, 1.5 + i * (U + GAP))).join("");
   const cx = 1.5 + rodsW + (rodsW && cubesW ? GAP * 2 : 0);
   c.forEach((k, i) => {
@@ -77,7 +92,7 @@ function blocks({ rods = "", cubes = "", label }) {
   return h("div", { class: "pic-item" },
     fromSvg(`<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${body}</svg>`, "blocks",
       `${tens} ${tens === 1 ? "ten" : "tens"} and ${ones} ${ones === 1 ? "one" : "ones"}`),
-    label != null ? h("span", { class: "pic-label" }, label) : null);
+    labelEl(label));
 }
 
 // ---------- Equal groups and number cards ----------
@@ -88,7 +103,7 @@ function groups({ boxes, value, label }) {
       "aria-label": `${count(boxes, "PK")} groups of ${value}` },
       [...boxes].map(c => h("span", { class: `group ${c === "P" ? "p" : c === "K" ? "k" : "g"}`,
         style: c in SOFT ? `background:${SOFT[c]}` : null }, value))),
-    label != null ? h("span", { class: "pic-label" }, label) : null);
+    labelEl(label));
 }
 
 function cards({ cards: list }) {
@@ -97,19 +112,24 @@ function cards({ cards: list }) {
       list.map(c => c.op
         ? op(c.t)
         : h("span", { class: "num-card-wrap" },
-            h("span", { class: `num-card ${c.hl ? "hl" : ""} ${c.ghost ? "g" : ""}` }, c.t),
+            c.t?.ask
+              ? h("span", { class: `num-card ask-card ${GIVEN[c.t.ask] ? (GIVEN[c.t.ask].ok ? "right" : "missed") : "g"}` }, GIVEN[c.t.ask]?.value ?? "?")
+              : h("span", { class: `num-card ${c.hl ? "hl" : ""} ${c.ghost ? "g" : ""}` }, c.t),
             c.note ? h("span", { class: "note" }, c.note) : null))));
 }
 
-export function picture(spec) {
+export function picture(spec, given = {}) {
   if (!spec) return null;
+  GIVEN = given;
   let body;
   if (spec.kind === "frames") body = withOps(spec.frames.map(frame), spec.ops);
   else if (spec.kind === "blocks") body = withOps(spec.groups.map(blocks), spec.ops);
   else if (spec.kind === "groups") body = groups(spec);
   else if (spec.kind === "cards") body = cards(spec);
   else return null;
-  return h("div", { class: `picture pic-${spec.kind}` }, body);
+  const pic = h("div", { class: `picture pic-${spec.kind}` }, body);
+  if (!spec.caption) return pic;
+  return h("div", { class: "picture-wrap" }, pic, h("div", { class: "pic-caption" }, text(spec.caption)));
 }
 
 // Shrinks a picture to fit its box (used for the smaller step pictures in "try it"). Call it once

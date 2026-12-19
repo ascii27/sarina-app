@@ -388,6 +388,9 @@ body[data-place="stable"] { --place-bg: var(--bg-stable); }
   background: var(--tint-lilac); border: var(--outline); border-radius: 20px;
 }
 .ten-frame.second { background: var(--bg-kanji); }
+.ten-frame.loose { background: none; border-style: dashed; }
+.pic-blocks { align-items: flex-end; }
+.pic-blocks .pic-op { align-self: center; }
 .ten-frame .dot { width: 56px; height: 56px; border-radius: 50%; border: 3px solid transparent; }
 .ten-frame .dot.p { background: var(--rainbow-purple); border-color: var(--ink); }
 .ten-frame .dot.k { background: var(--pink); border-color: var(--ink); }
@@ -470,7 +473,26 @@ body[data-place="stable"] { --place-bg: var(--bg-stable); }
 .math-round .step-line.now { background: var(--highlight); border-color: var(--ink); }
 .math-round .step-line.now .step-num { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .math-round .step-line.now .box.active { background: var(--card); }
-.math-round .step-line.done .step-num { background: var(--correct); }
+.math-round .step-line.now .box.active.missed { background: var(--wrong); }
+/* A step she just finished stays on screen for a moment as a --correct card with a tick. */
+.math-round .step-line.just-done { background: var(--correct); }
+.math-round .step-line.just-done .step-num { background: var(--card); border-color: var(--ink); color: var(--ink); }
+.math-round .step-line.done .step-num { background: var(--correct); border-color: var(--ink); color: var(--ink); }
+/* A box that was not quite right keeps her number (pink) until she types again. */
+.math-round .box.missed.tried { color: var(--ink); }
+/* The answer spots in a step picture: "?" until she answers, then her number in green or pink. */
+.picture-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pic-caption { display: flex; align-items: center; gap: .2em; font: 800 34px/1 var(--font-display); white-space: pre; }
+.pic-label { display: inline-flex; align-items: center; gap: .15em; white-space: pre; }
+.ask {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; height: 1.25em; padding: 0 .15em;
+  border: var(--outline); border-radius: .3em; background: var(--card);
+}
+.ask.empty { border: 3px dashed var(--ghost); }
+.ask.right { background: var(--correct); }
+.ask.missed { background: var(--wrong); }
+.num-card.ask-card.right { background: var(--correct); }
+.num-card.ask-card.missed { background: var(--wrong); }
 /* The picture takes the room that is left (more for 2 or 3 steps, less for 4). */
 .math-round .step-pic {
   align-self: stretch; flex: 1 1 0; min-height: 110px; padding: 8px 12px; overflow: hidden;
