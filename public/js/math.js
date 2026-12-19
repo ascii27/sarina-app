@@ -5,15 +5,18 @@
 // Plus the trick list (#/math/tricks), a trick's page (#/math/trick/<id>) and the daily warm-up
 // (#/math/warmup). Designs: design/screens/MakingTens.dc.html and FactSprint.dc.html.
 // The server makes the problems, checks answers, and decides stars and badges.
-import { h, character, starCount, evaBubble, learnLayout, homeButton } from "./ui.js";
+import { h, svg, starCount, evaBubble, learnLayout, homeButton } from "./ui.js";
 import { getContent, getMath, getMathRound, getWarmup, postAnswer, postLessonSeen } from "./api.js";
 import { play as sound, cheer } from "./sound.js";
-import { picture } from "./math-pictures.js";
+import { picture, fitPicture } from "./math-pictures.js";
+import { talkingEva, stopTalking } from "./talk.js";
 
+const TICK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 const say = (template, vals) => template.replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? "");
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
 const newSession = () => crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2);
-const eva = (cls = "eva") => character("eva", cls, "Eva the helper robot");
+// Eva: tap her and she reads what she is saying.
+const eva = (text, cls = "eva") => talkingEva(text, cls);
 
 // A badge for a trick: a rosette with a star and two ribbons (design/pictures/badge.svg).
 export function medal(size = 44, earned = true) {
@@ -28,7 +31,7 @@ function offline(evaLines, retry, title = "Number tricks") {
   return learnLayout({
     place: "Math Meadow", title,
     main: h("p", { class: "lead" }, "Let's try again in a moment."),
-    side: [evaBubble(evaLines.math.offline, h("button", { class: "btn primary", onclick: retry }, "Try again")), eva()],
+    side: [evaBubble(evaLines.math.offline, h("button", { class: "btn primary", onclick: retry }, "Try again")), eva(evaLines.math.offline)],
   });
 }
 
@@ -57,7 +60,7 @@ export async function renderTrickList({ me, eva: lines, refresh }) {
           h("span", { class: "text" }, h("span", { class: "name" }, u.name), h("span", { class: "line" }, u.example)),
           stageMarks(u)))),
     ],
-    side: [evaBubble(lines.math.tricks, h("a", { class: "btn", href: "#/math/warmup" }, "Daily warm-up")), eva()],
+    side: [evaBubble(lines.math.tricks, h("a", { class: "btn", href: "#/math/warmup" }, "Daily warm-up")), eva(lines.math.tricks)],
   });
 }
 
@@ -74,6 +77,7 @@ export async function renderTrickUnit(id, { me, eva: lines, refresh }) {
     h("span", { class: "text" }, h("span", { class: "name" }, name), h("span", { class: "line" }, line)),
     done);
   const check = on => h("span", { class: `chip ${on ? "done" : ""}` }, on ? "Done" : "Not yet");
+  const says = `${u.tip} ${u.badge ? lines.math.unitBadge : lines.math.unitNoBadge}`;
   return learnLayout({
     cls: "math-unit",
     place: `Math Meadow · Trick ${u.id}`, title: u.name,
@@ -87,11 +91,11 @@ export async function renderTrickUnit(id, { me, eva: lines, refresh }) {
           h("span", { class: "best" }, medal(52, u.badge), u.bestFast ? `Best: ${u.bestFast} of 10` : null))),
     ],
     side: [
-      evaBubble(`${u.tip} ${u.badge ? lines.math.unitBadge : lines.math.unitNoBadge}`,
+      evaBubble(says,
         h("div", { class: "actions" },
           h("a", { class: "btn", href: "#/math/tricks" }, "All tricks"),
           next ? h("a", { class: "btn", href: `#/math/trick/${next.id}` }, "Next trick") : null)),
-      eva(),
+      eva(says),
     ],
   });
 }
@@ -108,6 +112,7 @@ export async function renderLesson(id, { eva: lines, refresh }) {
   let i = 0;
 
   function draw() {
+    stopTalking(); // a new page: Eva stops reading the last one
     const s = steps[i];
     const last = i === steps.length - 1;
     const eqSize = Math.min(92, Math.floor(1300 / s.equation.length));
@@ -124,7 +129,7 @@ export async function renderLesson(id, { eva: lines, refresh }) {
         h("div", { class: "explain" }, h("h2", {}, s.title), h("p", {}, s.body))),
       h("aside", { class: "side" },
         h("div", { class: "bubble from-right" }, h("p", {}, h("strong", {}, "Eva says: "), s.tip)),
-        eva("eva big"),
+        eva(() => `${s.equation}. ${s.title}. ${s.body} ${s.tip}`, "eva big"),
         h("div", { class: "how card" },
           h("span", { class: "label" }, lines.math.lessonTip),
           h("ol", {}, h("li", {}, "See it"), h("li", {}, "Try with hints"), h("li", {}, "Speedy tricks")))),
@@ -173,6 +178,9 @@ async function renderRound(ctx, { mode, unitId, load }) {
   }[mode];
   const state = { session: newSession(), idx: 0, right: 0, fastRight: 0, earned: 0, stars: ctx.me.stars, badge: false };
   const holder = h("div", { class: "screen-holder" });
+  // Eva stays the same button from one redraw to the next, so she keeps talking while the screen changes.
+  let evaSays = "";
+  const evaBtn = eva(() => evaSays);
 
   function play() {
     const p = problems[state.idx];
@@ -192,19 +200,31 @@ async function renderRound(ctx, { mode, unitId, load }) {
       const now = active();
       const boxEl = b => h("span", { class: `box ${b.state} ${!done && b === now ? "active" : ""}` },
         b.state === "right" || b.state === "shown" ? b.value : !done && b === now ? (input || "?") : "");
-      let task;
+      let task, pic = null;
       if (steps) {
+        // One row per step: a number, then the line. The step she is on is a yellow card with an
+        // arrow, steps she has done get a tick, and the picture under them shows the step's idea.
         let k = 0;
+        const nowLine = done ? -1 : now?.line ?? -1;
+        const stepState = n => n === nowLine ? "now"
+          : boxes.filter(b => b.line === n).every(b => b.state === "right" || b.state === "shown") ? "done" : "todo";
         task = h("div", { class: "steps" },
           h("div", { class: "sum" }, `${p.text} = ?`),
-          p.steps.map(s => h("div", { class: "step-line" },
-            s.line.map(t => t.box != null ? boxEl(boxes[k++]) : h("span", {}, t.t)))));
+          p.steps.map((s, n) => {
+            const st = stepState(n);
+            return h("div", { class: `step-line ${st}`, "aria-current": st === "now" ? "step" : null },
+              h("span", { class: "step-num", "aria-label": st === "done" ? `Step ${n + 1}, done` : `Step ${n + 1}` },
+                st === "done" ? svg(TICK) : n + 1),
+              h("span", { class: "step-text" }, s.line.map(t => t.box != null ? boxEl(boxes[k++]) : h("span", {}, t.t))));
+          }));
+        const spec = p.steps[nowLine >= 0 ? nowLine : p.steps.length - 1]?.picture;
+        pic = spec ? h("div", { class: "step-pic" }, picture(spec)) : null;
       } else {
         const chars = p.text.length + 2;
         const size = Math.min(120, Math.floor(620 / (0.55 * chars + 0.6 * Math.max(2, String(answer).length) + 0.6)));
         task = h("div", { class: "hero", style: `font-size:${size}px` }, h("span", {}, `${p.text} =`), boxEl(final));
       }
-      const lineHint = steps && now && !done ? p.steps[now.line].hint : null;
+      const lineHint = steps && now && !done ? `Step ${now.line + 1}: ${p.steps[now.line].hint}` : null;
       const trickBtn = mode !== "try" && !done
         ? h("button", { class: "btn", onclick: toggleTrick }, steps ? "Hide trick" : "Show trick")
         : null;
@@ -215,7 +235,7 @@ async function renderRound(ctx, { mode, unitId, load }) {
           disabled: done && k !== "Go" ? true : null }, label);
       });
 
-      holder.replaceChildren(h("div", { class: `screen learn math-round ${mode}` },
+      holder.replaceChildren(h("div", { class: `screen learn math-round ${mode} ${steps ? "show-steps" : ""}` },
         h("header", { class: "topbar" },
           h("div", { class: "left" }, homeButton()),
           h("div", { class: "title" }, h("small", {}, names.place), h("h1", {}, names.title)),
@@ -226,10 +246,13 @@ async function renderRound(ctx, { mode, unitId, load }) {
             problems.map((_, n) => h("span", { class: `seg ${n < state.idx ? "done" : n === state.idx ? "now" : ""}`, "aria-hidden": "true" })),
             h("span", {}, `${mode === "try" ? "Problem" : "Question"} ${state.idx + 1} of ${problems.length}`)),
           task,
+          pic,
           h("p", { class: "feedback", "aria-live": "polite" }, feedback),
-          h("div", { class: "eva-row" }, eva(),
+          h("div", { class: "eva-row" }, evaBtn,
             h("div", { class: "bubble" }, h("p", {}, h("strong", {}, "Eva: "), lineHint || evaText), trickBtn))),
         h("aside", { class: "card pad", "aria-label": "Number pad" }, pad)));
+      evaSays = `${feedback} ${lineHint || evaText}`.trim();
+      if (pic) fitPicture(pic);
     }
 
     function toggleTrick() {
@@ -352,7 +375,7 @@ async function renderRound(ctx, { mode, unitId, load }) {
           h("span", { class: "reward" }, h("img", { src: "/img/star.svg", alt: "" }), `+${state.earned} stars`),
           state.badge ? h("span", { class: "reward" }, medal(44), `${unit.name} badge`) : null),
       ],
-      side: [evaBubble(line, h("div", { class: "actions" }, buttons, back)), eva()],
+      side: [evaBubble(line, h("div", { class: "actions" }, buttons, back)), eva(line)],
     }));
   }
 

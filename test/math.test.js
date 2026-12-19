@@ -58,6 +58,43 @@ test("every trick makes problems whose steps add up", () => {
   }
 });
 
+// What a step picture shows: its dots or blocks, and every number written on it.
+const countOf = (s, set = "PKN") => [...(s || "")].filter(c => set.includes(c)).length;
+function shown(pic) {
+  if (pic.kind === "frames") return pic.frames.map(f => ({ label: f.label, count: countOf(f.cells, "PK") }));
+  if (pic.kind === "blocks") return pic.groups.map(g => ({ label: g.label, count: countOf(g.rods) * 10 + countOf(g.cubes, "PK") }));
+  if (pic.kind === "groups") return [{ label: pic.value }];
+  return pic.cards.filter(c => !c.op).map(c => ({ label: c.t }));
+}
+
+test("every step line comes with a picture of the idea that doesn't give its box away", () => {
+  const rng = seeded(11);
+  for (const u of content.units) {
+    const t = math.TRICKS[u.trick];
+    for (let i = 0; i < 400; i++) {
+      const [a, b] = t.gen(rng);
+      const p = math.problem(u, a, b);
+      const known = new Set([a, b].map(String));
+      p.steps.forEach((s, k) => {
+        const pic = s.picture;
+        const where = `${u.trick} ${p.n} step ${k + 1}`;
+        assert.ok(["frames", "blocks", "groups", "cards"].includes(pic?.kind), `${where}: picture kind`);
+        assert.ok(!/undefined|NaN/.test(JSON.stringify(pic)), `${where}: ${JSON.stringify(pic)}`);
+        if (pic.kind === "frames") for (const f of pic.frames) assert.ok(f.cells.length <= 10, `${where}: a ten-frame has 10 spots`);
+        if (pic.kind === "groups") assert.ok(pic.boxes.length <= 10, `${where}: up to 10 groups`);
+        if (pic.kind === "blocks") for (const g of pic.groups) assert.ok((g.rods || "").length <= 13 && (g.cubes || "").length <= 20, `${where}: fits`);
+        // The blocks and dots match the number under them.
+        for (const it of shown(pic)) if (it.count != null && /^\d+$/.test(String(it.label))) assert.equal(it.count, Number(it.label), `${where}: ${it.label}`);
+        // Numbers on the picture are ones she already has: in this line's text or an earlier box.
+        for (const x of s.line) if (x.t) for (const m of x.t.match(/\d+/g) || []) known.add(m);
+        const asks = s.line.filter(x => x.box != null).map(x => String(x.box)).filter(v => !known.has(v));
+        for (const it of shown(pic)) assert.ok(!asks.includes(String(it.label)), `${where}: the picture shows the box ${it.label}`);
+        for (const x of s.line) if (x.box != null) known.add(String(x.box));
+      });
+    }
+  }
+});
+
 test("units 1 to 10 are all here, in the ticket's order", () => {
   assert.deepEqual(content.units.map(u => u.trick),
     ["make10", "leftToRight", "roundAdd", "roundSub", "breakApart", "times5", "times9", "times11", "doubleHalve", "roundTimes"]);

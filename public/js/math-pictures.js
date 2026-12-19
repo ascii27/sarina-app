@@ -111,3 +111,20 @@ export function picture(spec) {
   else return null;
   return h("div", { class: `picture pic-${spec.kind}` }, body);
 }
+
+// Shrinks a picture to fit its box (used for the smaller step pictures in "try it"). Call it once
+// the box is on the page; it measures the picture at full size, then zooms it down.
+export function fitPicture(box) {
+  const pic = box.firstElementChild;
+  if (!pic) return;
+  requestAnimationFrame(() => {
+    pic.style.zoom = "";
+    const w = pic.scrollWidth, ht = pic.scrollHeight;
+    const cs = getComputedStyle(box);
+    const roomW = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const roomH = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (!w || !ht || roomW <= 0 || roomH <= 0) return;
+    const z = Math.min(1, roomW / w, roomH / ht);
+    if (z < 1) pic.style.zoom = String(Math.floor(z * 100) / 100);
+  });
+}

@@ -449,6 +449,53 @@ body[data-place="stable"] { --place-bg: var(--bg-stable); }
 }
 .math-round .eva-row .bubble .btn { flex: none; align-self: center; min-height: var(--touch-min); font-size: 19px; padding: 0 18px; }
 
+/* The steps in "try it" (and "Show trick"): a numbered row per step. The step she is on is a
+   --highlight card with a purple number; a done step gets a ticked --correct number. Under them,
+   a picture of the step's idea in the problem's own numbers (public/js/math-pictures.js). */
+.math-round.show-steps .main-card { gap: 10px; padding-bottom: 18px; }
+.math-round.show-steps .progress { flex: none; }
+.math-round .steps { margin-top: 0; flex: none; align-self: stretch; align-items: center; gap: 4px; font-size: 32px; }
+.math-round .steps .sum { font-size: 46px; margin-bottom: 2px; }
+.math-round .step-line {
+  min-width: 470px; padding: 3px 18px 3px 6px; gap: 12px;
+  border: 3px solid transparent; border-radius: var(--radius-tile);
+}
+.math-round .step-text { display: flex; align-items: center; gap: .25em; white-space: pre; }
+.math-round .step-num {
+  flex: none; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+  border: var(--outline); border-radius: 50%; background: var(--card);
+  font: 800 24px/1 var(--font-display);
+}
+.math-round .step-num svg { width: 26px; height: 26px; }
+.math-round .step-line.now { background: var(--highlight); border-color: var(--ink); }
+.math-round .step-line.now .step-num { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.math-round .step-line.now .box.active { background: var(--card); }
+.math-round .step-line.done .step-num { background: var(--correct); }
+/* The picture takes the room that is left (more for 2 or 3 steps, less for 4). */
+.math-round .step-pic {
+  align-self: stretch; flex: 1 1 0; min-height: 110px; padding: 8px 12px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--tint-lilac); border-radius: var(--radius-tile);
+}
+.math-round .step-pic .picture { flex: none; width: max-content; }
+.math-round.show-steps .feedback { flex: none; min-height: 26px; font-size: 20px; }
+.math-round.show-steps .eva-row { flex: none; margin-top: 0; }
+.math-round.show-steps .eva-row .eva { width: 76px; height: 94px; }
+
+/* Eva who talks (public/js/talk.js): tap her and she reads her words. A little speaker sits on her. */
+.eva-talk { position: relative; flex: none; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.eva-talk .eva-img { display: block; width: 100%; height: 100%; }
+.eva-talk .speaker {
+  position: absolute; right: -12px; top: -4px; width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border: var(--outline-small); border-radius: 50%; background: var(--card);
+}
+.eva-talk .speaker svg { width: 20px; height: 20px; }
+.eva-talk.talking .speaker { background: var(--highlight); }
+.eva-talk.talking .eva-img { animation: eva-talking .45s ease-in-out infinite alternate; }
+.eva-talk:active .eva-img { transform: scale(.96); }
+@keyframes eva-talking { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-5px) rotate(3deg); } }
+
 .pad {
   padding: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-content: center;
 }

@@ -94,6 +94,7 @@ All drawings use the same style: flat fills, a thick ink outline, round shapes, 
 
 - Short, warm and specific. "Yes! 8 + 5 = 13." not "Correct answer."
 - When an answer is wrong, she never says "wrong". She points to the next step: "Not quite. Try again, or ask Eva for the trick."
+- **Tap Eva to hear her.** On the Math Meadow screens, Eva is a button with a little speaker on her: a tap reads her words (and the lesson step) out loud with the iPad's voice, a second tap stops her. She wiggles while she talks.
 - Hints teach the strategy, not the answer: "8 needs 2 to make 10. Take 2 from the 5, and 3 is left. So it is 10 + 3."
 
 ## Sounds
@@ -112,6 +113,7 @@ Short, soft and cute, like a music box: sine and triangle tones on the notes of 
 - **Teach a trick in three stages:** see it (Eva's lesson, 3 to 5 steps with pictures), try it with hints (8 problems written as steps, with a box to fill for each number), then speedy tricks (10 problems with the number pad, no steps; "Show trick" brings the steps back and counts as a hint).
 - **Math pictures:** ten-frames with dots, and base-ten blocks (`pictures/base-ten-blocks.svg`: tens rods of 10 cubes and ones cubes stacked in columns of 5). Purple for the first number, pink for the second, dashed for empty spaces or what was taken away. Times tricks also use equal groups (rounded tiles with the number in them) and big number cards; a highlighted (`--highlight`) card is the new number.
 - **Boxes to fill:** the box she is filling has a dashed outline on `--highlight`; a right box turns `--correct`, a miss turns `--wrong` with "Not quite" written below. After two misses Eva fills the box in.
+- **Steps in "try it" (and "Show trick")** (`previews/try-it.png`): each step line is a row with its number in a circle. The step she is on is a `--highlight` card with an ink outline and a `--primary` number, and Eva's hint starts with "Step 2:" to match; a finished step's number turns `--correct` with a tick. Under the steps, a picture of that step's idea in the problem's own numbers (ten-frames, blocks, groups or cards, made by `lib/math.js`) on a `--tint-lilac` panel; it changes as she moves to the next step and never shows the number the step asks for (that spot says "?").
 - **Number pad:** 1 to 9, Clear, 0 and Go, keys 124px tall, up to 4 digits. Go turns into Next when a problem is done.
 - **Stars:** 2 for a fast answer with no hint, 1 otherwise. Each trick has its own "fast" time (3 seconds for Make 10, up to 10 seconds for two-digit times). Low pressure: no countdown clock on screen.
 - **Badges:** a trick's badge (`pictures/badge.svg`) is earned with 8 of 10 right and fast in one speedy round. Until then its spot is a dashed circle.
