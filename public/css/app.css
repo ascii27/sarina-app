@@ -358,12 +358,54 @@ body[data-place="stable"] { --place-bg: var(--bg-stable); }
   display: grid; grid-template-columns: minmax(0, 1fr) 270px; grid-template-rows: auto 1fr auto;
   gap: 22px 24px; padding: var(--pad-screen);
 }
-.lesson .main-card { align-items: center; justify-content: center; gap: 24px; padding: 22px 24px; }
+.lesson .main-card { align-items: center; justify-content: center; gap: 16px; padding: 20px 24px; }
 .lesson .equation { font: 800 92px/1 var(--font-display); letter-spacing: 1px; white-space: nowrap; }
+.lesson-show { flex: none; display: flex; justify-content: center; align-self: stretch; }
+.lesson-pic { flex: 1 1 0; min-height: 120px; align-self: stretch; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.lesson-pic > * { flex: none; width: max-content; }
 .lesson .explain {
-  align-self: stretch; display: flex; flex-direction: column; gap: 4px; padding: 14px 20px;
+  align-self: stretch; display: flex; align-items: center; gap: 16px; padding: 12px 14px 12px 20px;
   background: var(--highlight); border: var(--outline); border-radius: 22px;
 }
+.lesson .explain .text { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.lesson .explain .replay { flex: none; padding: 0 20px; font-size: 19px; }
+.lesson .explain .replay svg { width: 24px; height: 24px; }
+
+/* The equation path on a lesson step (public/js/math-motion.js): the line it came from, arrows down
+   to the new line with a label on each, and number chips (purple, pink, or --highlight for a new
+   number). Thin --ghost arrows are numbers that just come down. */
+.chain { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.chain-row { display: flex; align-items: center; gap: .2em; font-weight: 800; font-family: var(--font-display); line-height: 1; white-space: nowrap; }
+.chain-gap { height: 84px; }
+.chain .tok { display: inline-flex; align-items: center; justify-content: center; }
+.chain .tok.nc { padding: .1em .22em 0; border: var(--outline); border-radius: .28em; }
+.chain .tok.gap { width: 1.2em; }
+.chain .tok.ask-tok { min-width: 1.1em; padding: .1em .15em 0; border: 3px dashed var(--ghost); border-radius: .28em; }
+.nc.p { background: var(--tint-purple); }
+.nc.k { background: var(--blush); }
+.nc.y { background: var(--highlight); }
+.chain.pending .chain-row.to .tok { opacity: 0; }
+.chain-arrows { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.chain-arrows .arrow { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.chain-arrows .arrow.p { stroke: var(--rainbow-purple); stroke-width: 5; }
+.chain-arrows .arrow.k { stroke: var(--pink); stroke-width: 5; }
+.chain-arrows .arrow.plain { stroke: var(--ghost); stroke-width: 3; }
+.chain-label {
+  position: absolute; padding: 5px 12px; white-space: nowrap;
+  background: var(--card); border: var(--outline-small); border-radius: var(--radius-pill);
+  font: 800 18px/1.1 var(--font-body);
+}
+
+/* Moving parts in a picture (lowercase letters, see math-pictures.js). */
+.picture.pending [data-arrive] { opacity: 0; }
+[data-arrive], [data-leave] { transform-box: fill-box; transform-origin: center; }
+.poof { opacity: 0; pointer-events: none; }
+.ten-frame .dot { position: relative; }
+.ten-frame .dot .poof { position: absolute; inset: -3px; border-radius: 50%; border: var(--outline); }
+.ten-frame .dot .poof.p { background: var(--rainbow-purple); }
+.ten-frame .dot .poof.k { background: var(--pink); }
+.group { position: relative; }
+.group .group.poof { position: absolute; inset: -3px; color: var(--ink); border: var(--outline); border-style: solid; }
 .lesson .explain h2 { font: 800 30px/1.15 var(--font-display); }
 .lesson .explain p { font-size: 22px; line-height: 1.35; }
 .lesson .side { justify-content: flex-start; align-items: stretch; gap: 16px; }
@@ -463,7 +505,21 @@ body[data-place="stable"] { --place-bg: var(--bg-stable); }
   min-width: 470px; padding: 3px 18px 3px 6px; gap: 12px;
   border: 3px solid transparent; border-radius: var(--radius-tile);
 }
-.math-round .step-text { display: flex; align-items: center; gap: .25em; white-space: pre; }
+.math-round .step-text { display: flex; align-items: center; gap: 0; white-space: pre; }
+.math-round .step-text .box { margin: 0 .12em; }
+/* Numbers in the steps: purple or pink chips like the pictures; a number she found in an earlier
+   box is green and flies down from it (public/js/math-motion.js); until then it is an empty box. */
+.math-round .num.nc { padding: .08em .16em 0; border: var(--outline-small); border-radius: .25em; }
+.math-round .num.found { padding: .08em .16em 0; border: var(--outline-small); border-radius: .25em; background: var(--correct); }
+.math-round .box.later { min-width: 1.2em; border-style: dashed; border-color: var(--ghost); background: none; }
+.math-round .steps .sum { display: flex; align-items: center; white-space: pre; }
+.fly-num {
+  position: absolute; z-index: 5; pointer-events: none; display: inline-flex; align-items: center;
+  font: 800 32px/1 var(--font-display); padding: .08em .16em 0; border: var(--outline-small); border-radius: .25em;
+  background: var(--correct);
+}
+.fly-num.nc.p { background: var(--tint-purple); }
+.fly-num.nc.k { background: var(--blush); }
 .math-round .step-num {
   flex: none; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
   border: var(--outline); border-radius: 50%; background: var(--card);

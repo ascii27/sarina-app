@@ -11,6 +11,8 @@
 // A spot for a box is { ask: "<box name>" } in a label, a card or the caption under the picture.
 // Before she answers it shows "?", so a picture never gives its step's box away.
 // Letters as in math-pictures.js: P purple (first number), K pink (second), G dashed (empty or taken).
+// Lowercase letters move when the picture changes: "k" dots slide in from the "g" spots they left
+// (her pink dots moving into the frame), and a "g" with nothing arriving floats away (taken away).
 
 const rep = (c, n) => c.repeat(Math.max(0, Math.min(40, n)));
 const ask = name => ({ ask: name });
@@ -42,10 +44,10 @@ const PICTURES = {
       const moved = Math.min(given.need?.value ?? 0, b);
       const fits = Math.min(moved, need), over = moved - fits;
       const list = [
-        item({ rods, ones: ones + rep("K", fits) + rep("G", need - fits) }, [a, " + ", ask("need")]),
-        item({ ones: rep("G", moved) + rep("K", b - moved) }, [ask("rest"), " left"]),
+        item({ rods, ones: ones + rep("k", fits) + rep("G", need - fits) }, [a, " + ", ask("need")]),
+        item({ ones: rep("g", moved) + rep("K", b - moved) }, [ask("rest"), " left"]),
       ];
-      if (over > 0) list.push({ ...item({ ones: rep("K", over) }, "too many"), loose: true });
+      if (over > 0) list.push({ ...item({ ones: rep("k", over) }, "too many"), loose: true });
       return pic(list, list.length > 2 ? ["+", ""] : ["+"]);
     }
     const full = item({ rods, ones: ones + rep("K", need) }, line === 1 ? [ask("ten")] : ten);
@@ -68,7 +70,7 @@ const PICTURES = {
     const ones = a % 10, broken = ones < d; // not enough ones: a pink ten breaks into ones
     return caption(blocks([{
       rods: rep("P", Math.floor(a / 10)) + rep("K", R / 10 - (broken ? 1 : 0)),
-      cubes: broken ? rep("P", ones) + rep("K", 10 - d) + rep("G", d) : rep("P", ones - d) + rep("G", d),
+      cubes: broken ? rep("P", ones) + rep("K", 10 - d) + rep("g", d) : rep("P", ones - d) + rep("g", d),
       label: `take ${d} away`,
     }]), up, " − ", d, " = ", ask("answer"));
   },
@@ -77,7 +79,7 @@ const PICTURES = {
   roundSub({ a, b, R, d, down }, line, given) {
     if (line === 0) return closeTo(b, "K", R, given);
     if (line === 1) {
-      return caption(blocks([{ rods: rep("P", Math.floor(a / 10) - R / 10) + rep("G", R / 10), cubes: rep("P", a % 10), label: `take ${R} away` }]),
+      return caption(blocks([{ rods: rep("P", Math.floor(a / 10) - R / 10) + rep("g", R / 10), cubes: rep("P", a % 10), label: `take ${R} away` }]),
         a, " − ", R, " = ", ask("down"));
     }
     return caption(blocks([num(down, "P"), { cubes: rep("K", d), label: d }]), down, " + ", d, " = ", ask("answer"));
@@ -93,13 +95,13 @@ const PICTURES = {
   // 48 × 5: times 10, then half.
   times5({ a, ten }, line) {
     if (line === 0) return caption(groups(rep("P", 10), a, `10 groups of ${a}`), a, " × 10 = ", ask("ten"));
-    return caption(groups(rep("P", 5) + rep("G", 5), a, "Half of them: 5 groups"), "Half of ", ten, " = ", ask("answer"));
+    return caption(groups(rep("P", 5) + rep("g", 5), a, "Half of them: 5 groups"), "Half of ", ten, " = ", ask("answer"));
   },
 
   // 9 × 23: 10 groups, then take one group away.
   times9({ b, ten }, line) {
     if (line === 0) return caption(groups(rep("P", 9) + "K", b, "9 groups and 1 more make 10"), "10 × ", b, " = ", ask("ten"));
-    return caption(groups(rep("P", 9) + "G", b, "Take 1 group away"), ten, " − ", b, " = ", ask("answer"));
+    return caption(groups(rep("P", 9) + "g", b, "Take 1 group away"), ten, " − ", b, " = ", ask("answer"));
   },
 
   // 11 × 25: the digits' sum goes in the middle.
@@ -128,3 +130,18 @@ export function stepPicture(trick, vars, line, given = {}) {
   const make = PICTURES[trick];
   return make && vars ? make(vars, line, given) : null;
 }
+
+// The colors of a trick's numbers in the steps, matching its pictures: p purple, k pink. A number
+// she found in an earlier box has no color here: it is green, and it flies down from its box.
+export const NUMBER_COLORS = {
+  make10: { a: "p", b: "k" },
+  leftToRight: { a: "p", at: "p", ao: "p", b: "k", bt: "k", bo: "k" },
+  roundAdd: { a: "p", b: "k", d: "k" },
+  roundSub: { a: "p", b: "k", d: "k" },
+  breakApart: { at: "p", ao: "k" },
+  times5: { a: "p" },
+  times9: { b: "p" },
+  times11: { b: "p", bt: "p", bo: "p" },
+  doubleHalve: { a: "p", b: "k" },
+  roundTimes: { a: "p" },
+};

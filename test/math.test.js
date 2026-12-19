@@ -59,7 +59,7 @@ test("every trick makes problems whose steps add up", () => {
 });
 
 // What a step picture shows: its dots or blocks, the numbers written on it, and its answer spots.
-const countOf = (s, set = "PKN") => [...(s || "")].filter(c => set.includes(c)).length;
+const countOf = (s, set = "PKN") => [...(s || "")].filter(c => set.includes(c.toUpperCase())).length;
 const parts = t => Array.isArray(t) ? t : [t];
 function shown(pic) {
   const items = pic.kind === "frames" ? pic.frames.map(f => ({ label: f.label, count: countOf(f.cells, "PK") }))
@@ -113,10 +113,11 @@ test("a step picture shows what her number means", async () => {
   const make10 = math.problem(content.units[0], 8, 6);
   const dots = pic => pic.frames.map(f => f.cells);
   // 8 + 6: before, 2 empty spots; with 2 moved, the frame is full; with 3, one is left over.
+  // Moved dots are lowercase: they fly from the spots they left ("g") into the frame ("k").
   assert.deepEqual(dots(stepPicture("make10", make10.vars, 0, {})), ["PPPPPPPPGG", "KKKKKK"]);
-  assert.deepEqual(dots(stepPicture("make10", make10.vars, 0, { need: { value: 2, ok: true } })), ["PPPPPPPPKK", "GGKKKK"]);
-  assert.deepEqual(dots(stepPicture("make10", make10.vars, 0, { need: { value: 3, ok: false } })), ["PPPPPPPPKK", "GGGKKK", "K"]);
-  assert.deepEqual(dots(stepPicture("make10", make10.vars, 0, { need: { value: 1, ok: false } })), ["PPPPPPPPKG", "GKKKKK"]);
+  assert.deepEqual(dots(stepPicture("make10", make10.vars, 0, { need: { value: 2, ok: true } })), ["PPPPPPPPkk", "ggKKKK"]);
+  assert.deepEqual(dots(stepPicture("make10", make10.vars, 0, { need: { value: 3, ok: false } })), ["PPPPPPPPkk", "gggKKK", "k"]);
+  assert.deepEqual(dots(stepPicture("make10", make10.vars, 0, { need: { value: 1, ok: false } })), ["PPPPPPPPkG", "gKKKKK"]);
   // 47 + 29: "29 is close to 31" shows the 2 it takes to get to 31.
   const add = math.problem(content.units[2], 47, 29);
   const pic = stepPicture("roundAdd", add.vars, 0, { R: { value: 31, ok: false } });
@@ -282,4 +283,98 @@ test("lesson rows mark a trick as seen", () => {
   assert.equal(m.units[1].seen, true);
   assert.equal(m.units[0].seen, false);
   assert.equal(progress.profile([{ type: "lesson", game: "math", unit: 2 }]).stars, 0);
+});
+
+// ---------- Motion (ASC-183): the equation path on each lesson step, and moving parts ----------
+
+// Every letter a picture may use: uppercase stays still, lowercase moves (see math-pictures.js).
+function letters(pic, where) {
+  const ok = (str, set) => assert.ok([...(str || "")].every(c => set.includes(c)), `${where}: letters "${str}"`);
+  if (pic.kind === "frames") for (const f of pic.frames) ok(f.cells, "PKGpkg.");
+  if (pic.kind === "blocks") for (const g of pic.groups) { ok(g.rods, "PKNGpkg"); ok(g.cubes, "PKGpkg"); }
+  if (pic.kind === "groups") ok(pic.boxes, "PKGpkg");
+  return JSON.stringify(pic);
+}
+
+test("every lesson step has an equation path that matches its equation", async () => {
+  const { token, rowText } = await import(path.join(__dirname, "..", "public", "js", "math-motion.js"));
+  for (const u of content.units) {
+    u.lesson.forEach((s, i) => {
+      const where = `unit ${u.id} step ${i + 1}`;
+      const show = s.show;
+      assert.ok(show && Array.isArray(show.to) && show.to.length, `${where}: show.to`);
+      for (const row of [show.from, show.to].filter(Boolean)) {
+        for (const t of row) assert.match(t, /^(\d+[pky]?|[+−×÷=?|])$/, `${where}: token "${t}"`);
+      }
+      // What the path shows is the equation (Eva reads the equation out loud).
+      const text = rowText(show.to), both = show.from ? `${rowText(show.from)} ${text}` : text;
+      assert.ok(s.equation === text || s.equation === both, `${where}: "${s.equation}" is not "${text}" or "${both}"`);
+      // Arrows go from a number in the line above to a number in the new line.
+      if (show.moves) assert.ok(show.from, `${where}: moves need a line to come from`);
+      for (const m of show.moves || []) {
+        assert.ok(m.from.length && m.to.length, `${where}: a move needs both ends`);
+        for (const f of m.from) assert.ok(show.from[f] && token(show.from[f]).t.match(/^\d+$/), `${where}: move from ${f}`);
+        for (const t of m.to) assert.ok(show.to[t] && token(show.to[t]).t.match(/^\d+$/), `${where}: move to ${t}`);
+        if (m.say) assert.ok(m.say.length <= 30, `${where}: label "${m.say}" is short`);
+      }
+      // Each lesson step explains something: a step with a line above has at least one label.
+      if (show.from) assert.ok(show.moves?.some(m => m.say), `${where}: a label on an arrow`);
+      letters(s.picture, where);
+    });
+  }
+});
+
+test("a split's parts and a join's sum add up", async () => {
+  const { token } = await import(path.join(__dirname, "..", "public", "js", "math-motion.js"));
+  const n = s => Number(token(s).t);
+  for (const u of content.units) {
+    u.lesson.forEach((s, i) => {
+      for (const m of s.show.moves || []) {
+        if (!m.say) continue;
+        const from = m.from.map(f => n(s.show.from[f])), to = m.to.map(t => n(s.show.to[t]));
+        // 6 → 2 and 4, 34 → 30 and 4: the parts make the number.
+        if (u.trick !== "times11" && from.length === 1 && to.length > 1) assert.equal(to.reduce((a, b) => a + b), from[0], `unit ${u.id} step ${i + 1}: ${m.say}`);
+      }
+    });
+  }
+});
+
+test("step pictures only use known letters, and moving dots have somewhere to come from", async () => {
+  const { stepPicture } = await import(path.join(__dirname, "..", "public", "js", "math-step-pictures.js"));
+  const rng = seeded(5);
+  for (const u of content.units) {
+    const t = math.TRICKS[u.trick];
+    for (let i = 0; i < 100; i++) {
+      const [a, b] = t.gen(rng);
+      const p = math.problem(u, a, b);
+      p.steps.forEach((s, line) => {
+        for (const off of [0, 1, -1]) {
+          const given = Object.fromEntries(s.line.filter(x => x.box != null).map(x => [x.name, { value: Math.max(0, x.box + off), ok: off === 0 }]));
+          const pic = stepPicture(p.trick, p.vars, line, given);
+          const all = letters(pic, `${u.trick} ${p.n} step ${line + 1}`);
+          if (pic.kind === "frames") {
+            const arrive = (all.match(/"cells":"[^"]*"/g) || []).join("").replace(/[^pk]/g, "").length;
+            const leave = (all.match(/"cells":"[^"]*"/g) || []).join("").replace(/[^g]/g, "").length;
+            assert.equal(arrive, leave, `${u.trick} ${p.n}: every moving dot flies from a spot it left`);
+          }
+        }
+      });
+    }
+  }
+});
+
+test("step numbers keep their names, so the screen can color them and show where they came from", async () => {
+  const { NUMBER_COLORS } = await import(path.join(__dirname, "..", "public", "js", "math-step-pictures.js"));
+  const rng = seeded(9);
+  for (const u of content.units) {
+    const t = math.TRICKS[u.trick];
+    const [a, b] = t.gen(rng);
+    const p = math.problem(u, a, b);
+    for (const name of Object.keys(NUMBER_COLORS[u.trick] || {})) assert.ok(name in p.vars, `${u.trick}: color for unknown number ${name}`);
+    assert.ok(Object.values(NUMBER_COLORS[u.trick] || {}).every(c => c === "p" || c === "k"), `${u.trick}: colors are p or k`);
+    for (const s of p.steps) for (const x of s.line) if (x.v) assert.equal(x.t, String(p.vars[x.v]), `${u.trick}: {${x.v}}`);
+  }
+  // 8 + 6: "= [ten] + {rest}" — rest is a box on step 1, so step 2 gets it from there.
+  const m = math.problem(content.units[0], 8, 6);
+  assert.deepEqual(m.steps[1].line, [{ t: "= " }, { box: 10, name: "ten" }, { t: " + " }, { t: "4", v: "rest" }]);
 });
