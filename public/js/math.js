@@ -9,9 +9,18 @@ import { h, svg, starCount, evaBubble, learnLayout, homeButton } from "./ui.js";
 import { getContent, getMath, getMathRound, getWarmup, postAnswer, postLessonSeen } from "./api.js";
 import { play as sound, cheer } from "./sound.js";
 import { picture, fitPicture } from "./math-pictures.js";
-import { stepPicture } from "./math-step-pictures.js";
+import { stepPicture, NUMBER_COLORS } from "./math-step-pictures.js";
+import { chain, playChain, animatePicture, flyNumbers } from "./math-motion.js";
 import { talkingEva, stopTalking } from "./talk.js";
 
+const REPLAY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>`;
+// Runs fn once el is on the page (a screen is built before app.js puts it there). Gives up after
+// about a second: by then the screen was replaced before it was shown.
+const onPage = (el, fn) => {
+  let tries = 60;
+  const go = () => el.isConnected ? fn() : --tries > 0 && requestAnimationFrame(go);
+  requestAnimationFrame(go);
+};
 const TICK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 const say = (template, vals) => template.replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? "");
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
@@ -117,6 +126,22 @@ export async function renderLesson(id, { eva: lines, refresh }) {
     const s = steps[i];
     const last = i === steps.length - 1;
     const eqSize = Math.min(92, Math.floor(1300 / s.equation.length));
+    // The equation path and the picture play their motion: arrows show where each number comes
+    // from, and the dots or blocks move. "Show me again" plays it again.
+    const show = h("div", { class: "lesson-show" });
+    const picBox = h("div", { class: "lesson-pic" });
+    function play() {
+      const path = chain(s.show);
+      path?.classList.add("pending");
+      show.replaceChildren(path ?? h("div", { class: "equation", style: `font-size:${eqSize}px` }, s.equation));
+      picBox.replaceChildren(picture(s.picture, {}, { pending: true }));
+      onPage(show, async () => {
+        await fitPicture(picBox);
+        const t = path ? playChain(path, 250) : { firstSay: 0 };
+        animatePicture(picBox, t.firstSay ?? 400);
+      });
+    }
+    play();
     screen.replaceChildren(h("div", { class: "screen lesson" },
       h("header", { class: "topbar" },
         h("div", { class: "left" }, homeButton()),
@@ -125,9 +150,11 @@ export async function renderLesson(id, { eva: lines, refresh }) {
           steps.map((_, n) => h("span", { class: `dot ${n <= i ? "on" : ""}`, "aria-hidden": "true" })),
           h("span", {}, `Step ${i + 1} of ${steps.length}`))),
       h("main", { class: "card main-card" },
-        h("div", { class: "equation", style: `font-size:${eqSize}px` }, s.equation),
-        picture(s.picture),
-        h("div", { class: "explain" }, h("h2", {}, s.title), h("p", {}, s.body))),
+        show,
+        picBox,
+        h("div", { class: "explain" },
+          h("div", { class: "text" }, h("h2", {}, s.title), h("p", {}, s.body)),
+          h("button", { class: "btn replay", onclick: play }, svg(REPLAY), "Show me again"))),
       h("aside", { class: "side" },
         h("div", { class: "bubble from-right" }, h("p", {}, h("strong", {}, "Eva says: "), s.tip)),
         eva(() => `${s.equation}. ${s.title}. ${s.body} ${s.tip}`, "eva big"),
@@ -201,6 +228,10 @@ async function renderRound(ctx, { mode, unitId, load }) {
     // After she finishes a step, it stays on screen for a moment with her numbers in it (the "held"
     // line), then the next step lights up. Tapping a key moves on straight away.
     let held = -1, heldTimer = null;
+    // Motion: which step's numbers have flown in, and the last picture (it moves when it changes).
+    let flown = 0, lastPic = "";
+    const colors = NUMBER_COLORS[p.trick] || {};
+    const boxLine = name => boxes.find(b => b.name === name)?.line ?? -1;
     const HOLD_MS = 1600;
     function hold(line) {
       held = line;
@@ -215,7 +246,7 @@ async function renderRound(ctx, { mode, unitId, load }) {
 
     function draw() {
       const now = held >= 0 ? null : active();
-      const boxEl = b => h("span", { class: `box ${b.state} ${!done && b === now ? "active" : ""} ${b.state === "missed" && !input ? "tried" : ""}` },
+      const boxEl = b => h("span", { class: `box ${b.state} ${!done && b === now ? "active" : ""} ${b.state === "missed" && !input ? "tried" : ""}`, "data-box": b.name },
         b.state === "right" || b.state === "shown" ? b.value
           : !done && b === now ? (input || (b.state === "missed" && b.tried != null ? b.tried : "?")) : "");
       let task, pic = null;
@@ -226,20 +257,35 @@ async function renderRound(ctx, { mode, unitId, load }) {
         const nowLine = held >= 0 ? held : done ? -1 : now?.line ?? -1;
         const stepState = n => n === held ? "now just-done" : n === nowLine ? "now"
           : boxes.filter(b => b.line === n).every(b => b.state === "right" || b.state === "shown") ? "done" : "todo";
+        // A number in a step: purple or pink like its picture, or (when she found it in an earlier
+        // box) green, and empty until that box is done, so a step never gives an earlier box away.
+        const found = name => boxes.some(b => b.name === name && (b.state === "right" || b.state === "shown"));
+        const numEl = (t, line) => {
+          const from = boxLine(t.v);
+          if (from >= 0 && from < line) {
+            return found(t.v) ? h("span", { class: "num found", "data-from": t.v }, t.t) : h("span", { class: "box later", "aria-label": "a number from an earlier step" });
+          }
+          return h("span", { class: `num ${colors[t.v] ? `nc ${colors[t.v]}` : ""}`, "data-from": line > 0 && (t.v === "a" || t.v === "b") ? `sum-${t.v}` : null }, t.t);
+        };
+        const [sa, sop, sb] = p.text.split(" ");
+        const sumNum = (t, v) => h("span", { class: `num ${colors[v] ? `nc ${colors[v]}` : ""}`, "data-box": `sum-${v}` }, t);
         task = h("div", { class: "steps" },
-          h("div", { class: "sum" }, `${p.text} = ?`),
+          h("div", { class: "sum" }, sumNum(sa, "a"), ` ${sop} `, sumNum(sb, "b"), " = ?"),
           p.steps.map((s, n) => {
             const st = stepState(n);
             return h("div", { class: `step-line ${st}`, "aria-current": n === nowLine ? "step" : null },
               h("span", { class: "step-num", "aria-label": /done/.test(st) ? `Step ${n + 1}, done` : `Step ${n + 1}` },
                 /done/.test(st) ? svg(TICK) : n + 1),
-              h("span", { class: "step-text" }, s.line.map(t => t.box != null ? boxEl(boxes[k++]) : h("span", {}, t.t))));
+              h("span", { class: "step-text" }, s.line.map(t => t.box != null ? boxEl(boxes[k++]) : t.v ? numEl(t, n) : h("span", {}, t.t))));
           }));
         // The picture of the step she is on, with the numbers she has typed in it.
         const picLine = nowLine >= 0 ? nowLine : p.steps.length - 1;
         const given = givenOn(picLine);
         const spec = stepPicture(p.trick, p.vars, picLine, given);
-        pic = spec ? h("div", { class: "step-pic" }, picture(spec, given)) : null;
+        const key = spec ? `${state.idx}:${picLine}:${JSON.stringify(spec)}:${JSON.stringify(given)}` : "";
+        const moves = key !== lastPic;
+        lastPic = key;
+        pic = spec ? h("div", { class: "step-pic" }, picture(spec, given, { pending: moves })) : null;
       } else {
         const chars = p.text.length + 2;
         const size = Math.min(120, Math.floor(620 / (0.55 * chars + 0.6 * Math.max(2, String(answer).length) + 0.6)));
@@ -274,7 +320,19 @@ async function renderRound(ctx, { mode, unitId, load }) {
             h("div", { class: "bubble" }, h("p", {}, h("strong", {}, "Eva: "), heldText || lineHint || evaText), trickBtn))),
         h("aside", { class: "card pad", "aria-label": "Number pad" }, pad)));
       evaSays = `${feedback} ${heldText || lineHint || evaText}`.trim();
-      if (pic) fitPicture(pic);
+      const screenEl = holder.firstElementChild;
+      onPage(screenEl, async () => {
+        if (pic) await fitPicture(pic);
+        if (pic?.querySelector(".picture.pending")) animatePicture(pic, 150);
+        // A new step lights up: the numbers it gets from earlier steps fly down into it.
+        const line = steps && !done && held < 0 ? now?.line ?? -1 : -1;
+        if (line > 0 && line !== flown) {
+          flown = line;
+          const row = screenEl.querySelector(".step-line.now");
+          const pairs = [...(row?.querySelectorAll("[data-from]") || [])].map(to => ({ to, from: screenEl.querySelector(`[data-box="${to.dataset.from}"]`) })).filter(x => x.from);
+          flyNumbers(screenEl, pairs);
+        }
+      });
     }
 
     function toggleTrick() {
