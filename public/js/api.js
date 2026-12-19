@@ -60,3 +60,12 @@ export const getStory = id => getJSON(`/api/story/${id}`);
 
 // A Word match round: { match: { words, meanings }, gap: [{ n, sentence, choices }] }.
 export const getWordRound = () => getJSON("/api/words/round");
+
+// Spelling bee: each word list with whether it is open and learned, and how many words came back.
+export const getSpelling = () => getJSON("/api/spelling");
+
+// One open word list: its title, pattern and words (with what Eva says for each).
+export const getSpellingList = id => getJSON(`/api/spelling/list/${id}`);
+
+// The words for a round: id is a list id or "missed", mode is "practice" or "test".
+export const getSpellingRound = (id, mode) => getJSON(`/api/spelling/round/${id}/${mode}`);

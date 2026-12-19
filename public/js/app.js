@@ -8,6 +8,7 @@ import { renderPlace } from "./place.js";
 import { placeById } from "./places.js";
 import { renderKanjiMenu, renderKanjiRound } from "./kanji.js";
 import { renderStoryShelf, renderStory, renderWordMatch } from "./story.js";
+import { renderSpellMenu, renderSpellList, renderSpellRound } from "./spelling.js";
 import { renderTrickList, renderTrickUnit, renderLesson, renderTry, renderSpeedy, renderWarmup } from "./math.js";
 
 const frame = document.getElementById("frame");
@@ -34,6 +35,8 @@ const fallbackMe = { stars: 0, owned: [], outfit: [], unicornName: null };
 //   #/math/warmup         the daily warm-up
 //   #/story/time          the story shelf;  #/story/time/<id>  one story and its questions
 //   #/story/words         Word match: match words to meanings, then fill the gap
+//   #/story/spell         the Spelling bee lists;  #/story/spell/<list>  one list and its words
+//   #/story/spell/<list|missed>/<practice|test>  a round
 // Math lessons and "try it" use the lilac lesson background; the rest of Math Meadow is mint.
 function route(hash) {
   const [name, game, which, stage] = hash.replace(/^#\/?/, "").split("/");
@@ -44,6 +47,10 @@ function route(hash) {
     return ["story", /^\d+$/.test(which) ? ctx => renderStory(Number(which), ctx) : renderStoryShelf];
   }
   if (name === "story" && game === "words") return ["story", renderWordMatch];
+  if (name === "story" && game === "spell") {
+    if (which && ["practice", "test"].includes(stage)) return ["story", ctx => renderSpellRound(which, stage, ctx)];
+    return ["story", which ? ctx => renderSpellList(which, ctx) : renderSpellMenu];
+  }
   if (name === "math" && game === "tricks") return ["math", renderTrickList];
   if (name === "math" && game === "warmup") return ["math", renderWarmup];
   if (name === "math" && game === "trick" && /^\d+$/.test(which)) {

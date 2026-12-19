@@ -12,7 +12,7 @@
   "places": {
     "math": "Math Meadow has number tricks that make big sums easy. Start with a warm-up or learn a trick!",
     "kanji": "Let's find the kanji that fits each sentence. You can do it!",
-    "story": "Read a story with me, then play with its words. Each story you finish opens a new one!",
+    "story": "Read a story with me, play with its words, or spell words in the Spelling bee. Each story you finish opens a new one!",
     "stable": "Your unicorn lives here. Soon you can spend your stars on treats!"
   },
   "comingSoon": "Coming soon",
@@ -110,6 +110,50 @@
       "some": "Nice try! These words will come back so you can practise."
     },
     "noWords": "Word match uses the words from stories you have read. Let's read a story first!",
+    "offline": "I can't reach the app right now. Let's try again."
+  },
+  "spelling": {
+    "menu": "Pick a word list. Practise it with letter tiles, then take the test!",
+    "menuGrade3Locked": "Learn {left} more grade 2 lists to open grade 3. A list is learned when you get every word right in a test.",
+    "menuStory": "Every story you finish makes a word list here.",
+    "menuNoStory": "Finish a story in Story time, and its words come here to spell.",
+    "missed": "Some test words want more practice. Let's spell them again!",
+    "missedButton": "Practise missed words ({n})",
+    "list": "Tap a word to hear it. Practise first, then take the test when you're ready!",
+    "listLearned": "You learned this list! Take the test again any time.",
+    "loading": "I'm getting my voice ready. This only takes long the first time!",
+    "loadingPct": "Getting my voice ready… {pct}%",
+    "almost": "Almost ready…",
+    "ipadButton": "Use the iPad voice",
+    "ipad": "I'm using the iPad's voice today.",
+    "listen": "Listen, then spell the word.",
+    "wordWait": "Getting “{word}” ready… I'll say it in a moment!",
+    "listenWait": "Getting it ready…",
+    "practiceStart": "Listen, then tap the letters to spell the word.",
+    "testStart": "Listen, then type the word. You get one try, and no hints in a test.",
+    "hint": "It starts with “{letter}”.",
+    "yes": [
+      "Yes!",
+      "Great spelling!",
+      "You got it!",
+      "Wonderful!",
+      "That's it!"
+    ],
+    "kept": "Not quite. The green letters are in the right place. Try the others again!",
+    "keptNone": "Not quite. Say the word slowly, and try again.",
+    "show": "Look carefully. Remember it…",
+    "showAgain": "Now you spell it!",
+    "answer": "This is how to spell “{word}”. You'll see it again soon.",
+    "testMiss": "Not quite. It is spelled “{word}”. It will come back in practice.",
+    "done": {
+      "all": "Every word right on the first try! You are a super speller.",
+      "most": "Great spelling! You know most of these words.",
+      "some": "Nice work! Practice makes these words easy."
+    },
+    "perfect": "A perfect test! You learned this list.",
+    "perfectAgain": "Another perfect test!",
+    "opened": "The grade 3 lists are open!",
+    "testDone": "Good try! Practise the words you missed, then take the test again.",
     "offline": "I can't reach the app right now. Let's try again."
   }
 }

@@ -24,7 +24,7 @@ export const PLACES = [
     games: [
       { name: "Story time", line: "Read a story and answer questions", badge: () => svg(ICONS.book), href: "#/story/time" },
       { name: "Word match", line: "Match each word to what it means", badge: () => "Aa", href: "#/story/words" },
-      { name: "Spelling bee", line: "Hear a word and spell it", badge: () => "abc" },
+      { name: "Spelling bee", line: "Hear a word and spell it", badge: () => "abc", href: "#/story/spell" },
     ],
   },
   {

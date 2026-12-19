@@ -125,3 +125,54 @@ test("story time: locked stories, answers, the finish bonus and word match", asy
   r = await post("/api/answers", { game: "words", session: "w2", mode: "gap", n: "gust", chosen: "gust" });
   assert.equal(r.status, 400, "a word from a story she hasn't read");
 });
+
+test("spelling bee: lists, rounds, answers, the perfect-test bonus and missed words", async () => {
+  const menu = await get("/api/spelling");
+  assert.equal(menu.lists.filter(l => l.grade === 2 && l.unlocked).length, 10);
+  assert.ok(menu.lists.filter(l => l.grade === 3).every(l => !l.unlocked));
+  assert.ok(menu.lists.find(l => l.id === "s1").unlocked, "story 1 was finished above");
+  assert.equal(menu.voice, "af_heart");
+  assert.equal((await fetch(`${base}/api/spelling/list/11`)).status, 403);
+  assert.equal((await fetch(`${base}/api/spelling/list/99`)).status, 404);
+  assert.equal((await fetch(`${base}/api/spelling/round/missed/practice`)).status, 404, "nothing missed yet");
+  const list = await get("/api/spelling/list/1");
+  assert.equal(list.words.length, 10);
+
+  const before = (await get("/api/me")).stars;
+  const spell = body => post("/api/answers", { game: "spelling", label: "Short a", list: "1", ...body });
+  const practice = await get("/api/spelling/round/1/practice");
+  assert.equal(practice.items.length, 10);
+  assert.ok(practice.items[0].tiles.length > practice.items[0].n.length);
+  let r = await spell({ session: "sp1", mode: "practice", n: "bag", chosen: "bga" });
+  assert.deepEqual([r.status, r.body.ok, r.body.stars, r.body.right], [201, false, 0, [true, false, false]]);
+  r = await spell({ session: "sp1", mode: "practice", n: "bag", chosen: "bgg" });
+  assert.equal(r.body.show, "bag");
+  r = await spell({ session: "sp1", mode: "practice", n: "bag", chosen: "bag" });
+  assert.deepEqual([r.body.ok, r.body.stars, r.body.try], [true, 1, 3]);
+  r = await spell({ session: "sp1", mode: "practice", n: "cap", chosen: "cap", hint: true });
+  assert.equal(r.body.stars, 1, "the first-letter hint");
+  assert.equal((await spell({ session: "sp1", mode: "practice", n: "bag", chosen: "b4g" })).status, 400);
+
+  // A test with one miss, then a perfect test.
+  const test1 = await get("/api/spelling/round/1/test");
+  assert.equal(test1.items[0].tiles, undefined);
+  for (const [i, item] of test1.items.entries()) {
+    r = await spell({ session: "t1", mode: "test", n: item.n, chosen: i === 0 ? item.n + "e" : item.n });
+    if (i === 0) assert.deepEqual([r.body.ok, r.body.answer], [false, item.n]);
+  }
+  assert.equal(r.body.perfect, null);
+  const missedWord = test1.items[0].n;
+  const missed = await get("/api/spelling/round/missed/practice");
+  assert.deepEqual(missed.items.map(i => i.n), [missedWord]);
+
+  for (const item of test1.items) r = await spell({ session: "t2", mode: "test", n: item.n, chosen: item.n });
+  assert.deepEqual(r.body.perfect, { bonus: 5, learnedNow: true, opened: null });
+  r = await spell({ session: "t2", mode: "test", n: test1.items[0].n, chosen: test1.items[0].n });
+  assert.deepEqual([r.body.stars, r.body.perfect], [0, null], "one try in a test");
+  assert.equal((await get("/api/me")).stars, before + 1 + 1 + 9 * 2 + 10 * 2 + 5);
+  const after = await get("/api/spelling");
+  assert.equal(after.lists.find(l => l.id === "1").learned, true);
+  assert.equal(after.missed, 0, "the perfect test cleared the missed word");
+
+  assert.equal((await post("/api/voice/stats", { engine: "kokoro", loadMs: 5000, genMs: 2100 })).status, 201);
+});
