@@ -9,12 +9,15 @@
 //   voiceState(), onVoiceChange(fn)   { engine: "kokoro" | "ipad", phase: "idle" | "loading" | "ready", progress }
 //
 // Clips are kept in the browser's Cache API, so each word is made only once on a device. The model
-// is only downloaded when a clip isn't in the cache yet. If the model can't load (or takes longer than
-// LOAD_TIMEOUT), or a clip takes longer than CLIP_TIMEOUT, the iPad's voice says it instead.
+// is only downloaded when a clip isn't in the cache yet. If the model can't load (an error, no word from
+// the worker for STALL_TIMEOUT, or longer than LOAD_TIMEOUT), or a clip fails or takes longer than
+// CLIP_TIMEOUT, the iPad's voice says it instead.
 // The voice plays even when the sound effects are off: the game can't be played without it.
 
 const CACHE = "eva-voice-v1";
 const LOAD_TIMEOUT = 180_000;
+// While loading, the worker sends progress all the time; this long without a word means it is stuck.
+const STALL_TIMEOUT = 40_000;
 const CLIP_TIMEOUT = 25_000;
 
 const state = { engine: "kokoro", phase: "idle", progress: 0 };
@@ -37,7 +40,13 @@ function report(body) {
 // ---------- Clips: memory, then the Cache API, then the worker ----------
 const clips = new Map(); // key -> { text, promise, resolve, blob }
 const queue = [];
-let worker = null, busy = null, loadTimer = null, nextId = 1;
+let worker = null, busy = null, loadTimer = null, stallTimer = null, stage = "start", nextId = 1;
+
+// Restarted on every message from the worker while the model loads.
+function watch() {
+  clearTimeout(stallTimer);
+  if (state.phase === "loading") stallTimer = setTimeout(() => fail(new Error(`stalled at ${stage}`)), STALL_TIMEOUT);
+}
 
 const keyOf = text => `${voice}|${text}`;
 const cacheUrl = text => `${location.origin}/eva-voice/${voice}/${encodeURIComponent(text)}`;
@@ -76,10 +85,13 @@ function startWorker() {
     worker = new Worker("/js/voice-worker.js", { type: "module" });
   } catch (err) { fail(err); return; }
   worker.onmessage = ({ data }) => {
-    if (data.type === "progress") set({ progress: data.progress });
+    watch();
+    if (data.type === "stage") stage = data.stage;
+    else if (data.type === "progress") { stage = "download"; set({ progress: data.progress }); }
     else if (data.type === "ready") {
-      clearTimeout(loadTimer);
+      clearTimeout(loadTimer); clearTimeout(stallTimer);
       stats.loadMs = data.loadMs;
+      stage = "ready";
       set({ phase: "ready", progress: 100 });
       pump();
     } else if (data.type === "clip") {
@@ -92,14 +104,14 @@ function startWorker() {
       }
       pump();
     } else if (data.type === "error") {
-      if (data.id == null) { fail(new Error(data.message)); return; }
-      const e = busy; busy = null;
-      e?.resolve(null);
-      pump();
+      if (data.id == null) { fail(new Error(`${stage}: ${data.message}`)); return; }
+      // A clip that can't be made means the voice doesn't work on this device: use the iPad's.
+      fail(new Error(`clip: ${data.message}`));
     }
   };
   worker.onerror = ev => { ev.preventDefault?.(); fail(new Error(ev.message || "worker failed")); };
-  loadTimer = setTimeout(() => fail(new Error("took too long to load")), LOAD_TIMEOUT);
+  loadTimer = setTimeout(() => fail(new Error(`took too long to load (${stage})`)), LOAD_TIMEOUT);
+  watch();
   worker.postMessage({ type: "load", voice });
 }
 
@@ -114,7 +126,7 @@ function pump() {
 
 // Kokoro can't be used: the iPad's voice says everything from now on (clips already made still play).
 function fail(err) {
-  clearTimeout(loadTimer);
+  clearTimeout(loadTimer); clearTimeout(stallTimer);
   if (state.engine === "ipad") return;
   set({ engine: "ipad", phase: "ready" });
   worker?.terminate(); worker = null;

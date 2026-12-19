@@ -2,11 +2,30 @@
 // Kokoro-82M model in WebAssembly. The model (q8, about 92 MB) is downloaded once; the browser keeps it.
 //
 // Messages in:   { type: "load", voice }   { type: "say", id, text }
-// Messages out:  { type: "progress", progress }  0 to 100 while the model downloads
+// Messages out:  { type: "stage", stage }  how far loading got ("import", "model")
+//                { type: "progress", progress }  0 to 100 while the model downloads
 //                { type: "ready", loadMs }
 //                { type: "clip", id, wav (ArrayBuffer), ms }
 //                { type: "error", id?, message }
 const KOKORO = "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js";
+
+// Hide WebGPU. transformers.js (inside kokoro-js) treats WebGPU as available whenever navigator.gpu
+// exists and then touches it even when it runs on WASM. In Safari (WebGPU on by default since
+// Safari 26) that path breaks or stalls, so the worker pretends there is no GPU and stays on WASM.
+function hideWebGpu() {
+  for (let o = self.navigator; o; o = Object.getPrototypeOf(o)) {
+    if (Object.getOwnPropertyDescriptor(o, "gpu")) { try { delete o.gpu; } catch { /* not deletable */ } }
+  }
+  if ("gpu" in self.navigator) {
+    try { Object.defineProperty(self.navigator, "gpu", { value: undefined, configurable: true }); } catch { /* keep going */ }
+  }
+}
+hideWebGpu();
+
+// Anything that goes wrong in here reaches the app (and the server log), instead of a silent stall.
+const report = message => postMessage({ type: "error", message: String(message).slice(0, 200) });
+self.addEventListener("error", e => report(e.message || "worker error"));
+self.addEventListener("unhandledrejection", e => report(e.reason?.message || e.reason || "worker rejection"));
 const MODEL = "onnx-community/Kokoro-82M-v1.0-ONNX";
 
 let tts = null, voice = "af_heart";
@@ -14,7 +33,13 @@ let tts = null, voice = "af_heart";
 async function load(v) {
   voice = v || voice;
   const t0 = performance.now();
-  const { KokoroTTS } = await import(KOKORO);
+  postMessage({ type: "stage", stage: "import" });
+  const { KokoroTTS, env } = await import(KOKORO);
+  // One WASM thread, no extra proxy worker: Safari isn't cross-origin isolated, and this is the
+  // plainest path that runs everywhere.
+  const wasm = env?.backends?.onnx?.wasm;
+  if (wasm) { wasm.numThreads = 1; wasm.proxy = false; }
+  postMessage({ type: "stage", stage: "model" });
   const files = new Map();
   tts = await KokoroTTS.from_pretrained(MODEL, {
     dtype: "q8", device: "wasm",
